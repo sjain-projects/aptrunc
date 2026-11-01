@@ -40,6 +40,28 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## A2 — lead mining (DONE; Route A regression PARTIAL)
+- `aptrunc ut-mine` (src/aptrunc/ut_mine.py): Route A (exact substring within DOI+type,
+  >=12 nt, cut type + all match positions, `unambiguous_leaf` tag) + Route B (post-SELEX
+  keyword `truncat|minimal|minimum|shorten`) merged into a label-blind lead table keyed on
+  a stable `row_id` (serials are NOT unique: 45 repeat, 407 blank -> added `row_id` to the
+  clean CSV).
+- **Route B EXACT regression: 146 flagged rows / 82 papers / 13 papers with >=3.** The
+  additional-information field matches 11 more (reported separately, not in the 146).
+- Route A literal substring = **50** child sequences / 39 groups; `unambiguous_leaf` subset
+  = **34** (stated headline) / 32 groups, **both-ends = 23** (stated). Explicit
+  parent-serial rows = **12** (reported separately).
+- PARTIAL/BLOCKER: could not reproduce the stated Route-A per-type (25/6/3) and per-cut
+  (23/10/1) split from the task's substring description (the original filtering is
+  underspecified). My documented rule matches the 34 headline + both-ends 23 but a
+  different composition (ssDNA 17 / ssRNA 12 / 2'F 5; 3'-only 7 / 5'-only 4). Reported
+  honestly; nothing was tuned, and no affinity value was used.
+- Merged: **162 leads** (route A-only 16, AB 34, B-only 112); 50 have coordinates; 108
+  need paper reading (curator-flagged with no in-database substring parent). The lead
+  table carries `has_numeric_kd` (existence only), never an affinity value.
+- Tests (tests/test_ut_mine.py = 5): cut-type; Route B 146/82/13; Route A 50 + leaf 34 +
+  both-ends 23 + parent-serial 12; merge is a row_id union (50/146/162); no affinity cols.
+
 ## A1 — UTexas ingestion (DONE)
 - `aptrunc ut-ingest [--aptadb DIR]` (src/aptrunc/ut_ingest.py): md5 guard (fails loudly);
   sequence parsing (strip 5'/3' labels/whitespace, uppercase, flag non-ACGTU → excluded

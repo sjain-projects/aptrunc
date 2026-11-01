@@ -324,6 +324,12 @@ def main(argv=None):
     ui.add_argument("--out-clean", default="data/ut/ut_aptamers_clean.csv")
     ui.add_argument("--out-sealed", default="data/ut/sealed/ut_affinity_sealed.csv")
 
+    um = sub.add_parser(
+        "ut-mine", help="mine truncation leads from the UTexas clean CSV (label-blind)"
+    )
+    um.add_argument("--clean", default="data/ut/ut_aptamers_clean.csv")
+    um.add_argument("--out", default="data/ut/ut_leads.csv")
+
     args = ap.parse_args(argv)
     if args.cmd == "ut-ingest":
         from . import ut_ingest
@@ -331,6 +337,12 @@ def main(argv=None):
         summary = ut_ingest.ingest(
             args.workbook, args.out_clean, args.out_sealed, aptadb_dir=args.aptadb
         )
+        print(json.dumps(summary, indent=2))
+        return
+    if args.cmd == "ut-mine":
+        from . import ut_mine
+
+        summary = ut_mine.mine(args.clean, args.out)
         print(json.dumps(summary, indent=2))
         return
     if args.cmd == "validate-data":

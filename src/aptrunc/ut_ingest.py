@@ -39,7 +39,7 @@ C_POSTSELEX, C_ADDINFO = 21, 22
 C_SERIAL, C_PARENT_SERIAL = 23, 24
 
 CLEAN_COLUMNS = [
-    "serial", "parent_serial", "year", "type", "kind", "name", "target", "doi",
+    "row_id", "serial", "parent_serial", "year", "type", "kind", "name", "target", "doi",
     "pubmed_link", "sequence", "seq_len_reported", "seq_len_parsed", "length_mismatch",
     "has_modified_chars", "is_mineable", "has_numeric_kd", "censoring", "buffer",
     "divalent_salt", "pH", "post_selex", "additional_info",
@@ -149,7 +149,7 @@ def ingest(workbook_path=WORKBOOK_PATH, clean_path=CLEAN_PATH, sealed_path=SEALE
     clean_rows = []
     sealed_rows = []
     excluded = []  # (serial, type, reason)
-    for r in data:
+    for i, r in enumerate(data):
         serial = _clean_text(r[C_SERIAL])
         type_str = _clean_text(r[C_TYPE])
         seq, has_mod, is_empty = parse_sequence(r[C_SEQ])
@@ -167,6 +167,7 @@ def ingest(workbook_path=WORKBOOK_PATH, clean_path=CLEAN_PATH, sealed_path=SEALE
             excluded.append((serial, type_str, "non-ACGTU (modified/ambiguous) characters"))
 
         clean_rows.append({
+            "row_id": i,
             "serial": serial,
             "parent_serial": _clean_text(r[C_PARENT_SERIAL]),
             "year": _clean_text(r[C_YEAR]),
