@@ -40,6 +40,18 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## C6 — batch over a FASTA (DONE)
+- `src/aptrunc/batch.py` + `aptrunc batch --fasta FILE [--kind] [--full]`. Parses a FASTA
+  (multi-line sequences), infers DNA/RNA per sequence (U→RNA, T→DNA) unless `--kind` forces
+  it, folds/scores each via the pipeline, and writes `batch_summary.csv` + `batch_summary.json`
+  with one row per sequence (leading candidate, knee prominence, applicability flag).
+  `--full` also writes the usual per-sequence run outputs. Label-free.
+- Bad/too-short sequences are recorded in an `errors` list (not crashes). Example
+  `examples/batch_example.fasta` (toy DNA + RNA hairpins) scores 3/3.
+- Tests (tests/test_batch.py = 5): FASTA parse (multi-line, header id); kind inference;
+  run_batch on the example (3 scored, DNA+RNA, required fields, label-free); error handling
+  (illegal/too-short recorded); CLI. Full suite 322 + 5 = **327**; overclaim clean.
+
 ## C2 — candidate-space constraints for run (DONE)
 - `src/aptrunc/constraints.py` + three OPT-IN flags on `aptrunc run`: `--keep START-END`
   (candidate must retain those 1-based positions), `--max-length L` (kept length <= L),

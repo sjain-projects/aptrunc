@@ -462,6 +462,20 @@ def main(argv=None):
     pp.add_argument("--diagnostics", default="configs/diagnostics.yaml")
     pp.add_argument("--out-doc", default="docs/UT_POWER_PROJECTION.md")
 
+    bt = sub.add_parser(
+        "batch",
+        help="run the label-free pipeline over a FASTA of sequences (no labels)",
+    )
+    bt.add_argument("--fasta", required=True, help="FASTA file of sequences")
+    bt.add_argument("--kind", choices=["DNA", "RNA"],
+                    help="force alphabet (default: infer per sequence)")
+    bt.add_argument("--full", action="store_true",
+                    help="also write full per-sequence run outputs")
+    bt.add_argument("--config", default="config.yaml")
+    bt.add_argument("--diagnostics", default="configs/diagnostics.yaml")
+    bt.add_argument("--out", default="results/batch")
+    bt.add_argument("--quiet", action="store_true", help="suppress the progress bar")
+
     ck = sub.add_parser(
         "check",
         help="applicability check: flag sequences where the folding model may not apply",
@@ -613,6 +627,19 @@ def main(argv=None):
         ppmod.figure(result, docdir / "ut_power_projection.png")
         ppmod.write_doc(result, args.out_doc)
         print(f"wrote {args.out_doc}, ut_power_projection.png, .json")
+        return
+    if args.cmd == "batch":
+        from . import batch
+
+        cfg = load_config(args.config)
+        summary = batch.run_batch(
+            args.fasta, cfg, args.config, outdir=args.out,
+            diag_path=args.diagnostics, kind=args.kind, full=args.full,
+            progress=not args.quiet,
+        )
+        print(json.dumps({k: summary[k] for k in
+                          ("n_input", "n_scored", "n_errors", "results", "errors")},
+                         indent=2))
         return
     if args.cmd == "melting":
         from . import melting
