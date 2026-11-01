@@ -22,6 +22,20 @@
   pyproject `[dev]`) for Task 2 property tests. Not a runtime dependency; the property
   tests also guard with `importorskip`, and CI installs requirements.txt so it is present.
 
+## Task 6 — exploratory second estimator: core-structure retention (DONE; NOT in PREREG)
+- `src/aptrunc/retention.py`: retention = Z_constrained / Z_unconstrained via ViennaRNA
+  hard constraints (`hc_add_bp` ENFORCE) on the parent's retained MFE pairs =
+  exp(-(F_c - F_u)/RT) in (0,1]. `D_retention = 1 - retention` (lower = better). Reuses the
+  cached unconstrained candidate fold; only the constrained pf is new.
+- Derived in docs/MATH.md Section 9 (relation to ensemble free energies). Verified against
+  the Task-2 exhaustive enumeration: **max error 4.1e-5**. Marked EXPLORATORY / NOT in
+  PREREG everywhere (module docstring, MATH.md, tests).
+- Comparison via the Task-1 disagreement tool (headline): retention vs ensemble / vs MFE =
+  0.54 / 0.46 (CAP), 0.50 / 0.40 (BP60), 0.74 / 0.49 (KAN) — larger than ensemble-vs-MFE
+  (0.21 / 0.22 / 0.45), so retention is a genuinely distinct ranking lens.
+- Tests (tests/test_retention.py = 3): in (0,1] + matches enumeration; empty core -> 1.0;
+  score_all_retention columns valid. Full suite **218**.
+
 ## Task 5 — label-free ablations of design choices (DONE)
 - `src/aptrunc/ablations.py` + docs/ABLATIONS.md: ensemble top-5 shortlist overlap and knee
   shift vs the baseline (min-max, lumped DELETED, config tie-break, 37 C / Mathews2004) on

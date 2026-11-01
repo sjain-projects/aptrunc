@@ -210,6 +210,52 @@ affect `D ∈ [0,1]` (clipping only tightens it).
 
 ---
 
-## 9. Exploratory second estimator (Task 6; NOT in PREREG)
+## 9. Exploratory second estimator: core-structure retention probability (Task 6)
 
-See Section “Core-structure retention probability” appended by Task 6 below.
+> **EXPLORATORY. NOT part of the PREREG method.** Not used by any evaluation/frozen path;
+> provided only as an alternative lens; it makes no claim about function.
+
+**Core pairs.** For a terminal candidate with retained set `R`, let the parent's MFE
+structure be `s*`. The *core pairs* are the pairs of `s*` with both ends in `R`, mapped
+to candidate coordinates: `core(R) = { (k(i), k(j)) : (i, j) ∈ s*, i, j ∈ R }`, where
+`k(·)` is the position within `R`. For terminal deletions `R` is contiguous, so each core
+pair keeps its length `≥ TURN+1` and its (retained) bases, hence stays a valid pair in the
+candidate.
+
+**Definition.** Fold the candidate on its own. Let `Z_u` be its partition function and
+`Z_c` the partition function with every core pair ENFORCED as a ViennaRNA hard constraint
+(`fc.hc_add_bp(i, j, CONSTRAINT_CONTEXT_ENFORCE | CONSTRAINT_CONTEXT_ALL_LOOPS)`). The
+**core-structure retention probability** is
+
+    retention(R) = Z_c / Z_u = exp( −(F_c − F_u) / RT ),   F = −RT·ln Z.
+
+**Properties.** The constrained ensemble is the subset of candidate structures that
+contain all core pairs, so `Z_c = Σ_{s ⊇ core} w(s) ≤ Z_u` and therefore
+`retention ∈ (0, 1]`; equivalently `retention` is the Boltzmann probability that the
+candidate ensemble contains the entire core. `F_c − F_u ≥ 0` is the constraint
+free-energy penalty. If `core(R) = ∅` (the candidate retains none of the parent's MFE
+pairs) we set `retention = 1` (nothing to retain). Direction is opposite to `D`: higher
+retention = predicted less disrupted, so for comparison we use `D_retention = 1 − retention`.
+Implemented in `src/aptrunc/retention.py`.
+
+**Verification vs exhaustive enumeration.** On short sequences, `Z_c/Z_u` from ViennaRNA
+hard constraints matches `(Σ_{s ⊇ core} w(s))/Z` from the independent enumeration of
+Section/Task 2 to **max error 4.1e-5** (`retention.retention_from_enumeration`;
+`tests/test_retention.py`).
+
+**Comparison with ensemble and MFE (existing disagreement tool).** Headline disagreement
+(fraction of candidate pairs ordered differently; Task 1) between the retention estimator
+and each disruption score, over all candidates (ViennaRNA 2.7.2):
+
+| parent | retention vs ensemble | retention vs MFE | ensemble vs MFE (reference) |
+|---|---|---|---|
+| CAP  | 0.535 | 0.462 | 0.210 |
+| BP60 | 0.501 | 0.399 | 0.219 |
+| KAN  | 0.737 | 0.494 | 0.452 |
+
+Reading: the retention estimator ranks truncations markedly differently from BOTH the
+ensemble-TVD and the MFE disruption scores (it disagrees with them more than they disagree
+with each other). It is therefore a genuinely distinct lens, not a near-duplicate of the
+primary score. Because it is exploratory and uses no labels, this says nothing about which
+(if any) score tracks binding; it only characterizes the estimators. Regenerate the table
+with `retention.compare_disagreement`.
