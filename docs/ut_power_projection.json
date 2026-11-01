@@ -1,0 +1,67 @@
+{
+  "scenario": "ensemble_truth",
+  "templates": [
+    "CAP",
+    "BP60"
+  ],
+  "n_fail_per_parent": 3,
+  "n_sims": 400,
+  "n_boot": 400,
+  "seed": 20261031,
+  "ks": [
+    2,
+    3,
+    4,
+    6,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "noises": [
+    0.0,
+    1.0,
+    2.0
+  ],
+  "correlations": {
+    "CAP": 0.931,
+    "BP60": 0.992
+  },
+  "power": {
+    "noise_0": {
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "6": 0.22,
+      "8": 0.975,
+      "12": 1.0,
+      "16": 1.0,
+      "24": 1.0,
+      "32": 1.0
+    },
+    "noise_1": {
+      "2": 0.01,
+      "3": 0.035,
+      "4": 0.0525,
+      "6": 0.045,
+      "8": 0.03,
+      "12": 0.0025,
+      "16": 0.0,
+      "24": 0.0,
+      "32": 0.0
+    },
+    "noise_2": {
+      "2": 0.025,
+      "3": 0.04,
+      "4": 0.05,
+      "6": 0.01,
+      "8": 0.005,
+      "12": 0.0025,
+      "16": 0.0,
+      "24": 0.0,
+      "32": 0.0
+    }
+  },
+  "disclaimer": "Synthetic-data results show the method works under stated assumptions. They are not evidence about real aptamers."
+}

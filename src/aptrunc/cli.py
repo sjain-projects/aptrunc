@@ -401,6 +401,15 @@ def main(argv=None):
     ml.add_argument("--config", default="config.yaml")
     ml.add_argument("--data-dir", default="data")
 
+    pp = sub.add_parser(
+        "power-projection",
+        help="project the PREREG rule's power vs number of parents (SYNTHETIC labels)",
+    )
+    pp.add_argument("--config", default="config.yaml")
+    pp.add_argument("--data-dir", default="data")
+    pp.add_argument("--diagnostics", default="configs/diagnostics.yaml")
+    pp.add_argument("--out-doc", default="docs/UT_POWER_PROJECTION.md")
+
     ck = sub.add_parser(
         "check",
         help="applicability check: flag sequences where the folding model may not apply",
@@ -489,6 +498,21 @@ def main(argv=None):
         summary = plan_mod.build_plan(seq, name, pid, kind, cfg, args.config,
                                       args.diagnostics, outdir, size=args.size)
         print(json.dumps(summary, indent=2))
+        return
+    if args.cmd == "power-projection":
+        from . import power_projection as ppmod
+
+        cfg = load_config(args.config)
+        s = ppmod.load_settings(args.diagnostics)
+        result = ppmod.project(
+            cfg, args.data_dir, ks=s["ks"], noises=s["noises"], scenario=s["scenario"],
+            n_sims=s["n_sims"], n_boot=s["n_boot"], seed=s["seed"],
+        )
+        docdir = Path(args.out_doc).parent
+        ppmod.write_json(result, docdir / "ut_power_projection.json")
+        ppmod.figure(result, docdir / "ut_power_projection.png")
+        ppmod.write_doc(result, args.out_doc)
+        print(f"wrote {args.out_doc}, ut_power_projection.png, .json")
         return
     if args.cmd == "melting":
         from . import melting

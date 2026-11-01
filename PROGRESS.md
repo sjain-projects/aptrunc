@@ -165,6 +165,26 @@
   projection deterministic, bounded [0,1], rejects k<2; igem_data.json has no affinity
   terms. Full suite 240 + 9 = **249**; overclaim scan clean. (Re-run in Phase E.)
 
+## A5 — power projection by number of parents (DONE)
+- `aptrunc power-projection` (CLI around the `src/aptrunc/power_projection.py` module built
+  in B0) writes `docs/UT_POWER_PROJECTION.md` + `docs/ut_power_projection.png` +
+  `docs/ut_power_projection.json`. Same projection the iGEM figure 4 uses; here it is
+  written up as a standalone, label-blind deliverable.
+- **Projected ensemble_supported rate (for the final report):** at noise 0 (clean planted
+  signal) power climbs 0.00 (k=2) → 0.22 (k=6) → 0.975 (k=8) → 1.00 (k>=12); at noise 1 it
+  stays <=0.052 and DECLINES as parents are added (2→0.010, 4→0.052, 8→0.030, 16→0.000); at
+  noise 2 similar. The honest conclusion: because the ensemble and MFE scores are nearly
+  collinear on CAP/BP60 (r=0.931/0.992) and the PREREG rule requires EVERY parent to point
+  the same way, more CAP/BP60-like parents only help when the per-parent signal is clean;
+  under noise the unanimity requirement makes more parents worse. Power comes from parents
+  where the two scores genuinely DISAGREE, not from more similar parents.
+- 400 sims/cell × 400 bootstrap, seed 20261031, grid [2,3,4,6,8,12,16,24,32] × noise
+  {0,1,2}; all configurable in configs/diagnostics.yaml `power_projection:`.
+- Tests (tests/test_power_projection.py = 3): settings loader; write_doc from a small
+  result carries the synthetic disclaimer + table + correlations; committed doc↔json
+  consistent, bounded [0,1], no overclaim. (Core determinism/bounds/k>=2 covered in
+  test_igem.py.) Full suite 280 + 3 = **283**; overclaim clean.
+
 ## A4 — staging worksheet for new parents (DONE)
 - `src/aptrunc/ut_worksheet.py` + `aptrunc ut-worksheet` / `aptrunc ut-check-worksheet`.
   Respects HARD LIMIT 3: new parents go to `data/staging/`, never into the frozen
