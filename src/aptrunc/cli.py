@@ -296,6 +296,21 @@ def main(argv=None):
     )
     dg.add_argument("--quiet", action="store_true", help="suppress the progress bar")
 
+    sg = sub.add_parser(
+        "screen",
+        help="screen candidate parents by ensemble-vs-MFE disagreement (no labels)",
+    )
+    sg.add_argument(
+        "--candidates",
+        required=True,
+        help="CSV with columns id, kind, sequence[, measured_variants]",
+    )
+    sg.add_argument("--config", default="config.yaml")
+    sg.add_argument("--diagnostics", default="configs/diagnostics.yaml")
+    sg.add_argument("--min-length", type=int, help="override candidates.min_length")
+    sg.add_argument("--out", default="results/screen")
+    sg.add_argument("--quiet", action="store_true", help="suppress the progress bar")
+
     args = ap.parse_args(argv)
     if args.cmd == "validate-data":
         from . import validate_data
@@ -366,6 +381,35 @@ def main(argv=None):
                 progress=not args.quiet,
             )
             print(json.dumps(summary, indent=2))
+        return
+    if args.cmd == "screen":
+        from . import screen as screen_mod
+        from . import diagnostics as diag_mod
+
+        cfg = load_config(args.config)
+        if args.min_length is not None:
+            cfg.candidates.min_length = args.min_length
+        diag = diag_mod.load_diagnostics(args.diagnostics)
+        ranked = screen_mod.run_screen(
+            cfg, args.candidates, args.out, diag, progress=not args.quiet
+        )
+        print(
+            json.dumps(
+                {
+                    "out": args.out,
+                    "ranking": [
+                        {
+                            "rank": r["rank"],
+                            "id": r["id"],
+                            "screening_score": r["screening_score"],
+                            "basis": r["screening_basis"],
+                        }
+                        for r in ranked
+                    ],
+                },
+                indent=2,
+            )
+        )
         return
     if args.cmd == "run":
         cfg = load_config(args.config)

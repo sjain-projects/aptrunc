@@ -412,6 +412,33 @@ def disagreement_scatter_fig(
     return fig
 
 
+def screen_ranking_fig(ranked):
+    """Horizontal bar of the screening score per candidate parent, in ranked order
+    (rank 1 on top), colored by which criterion produced it. Used by Task 3."""
+    ids = [str(r["id"]) for r in ranked]
+    scores = [float(r["screening_score"]) for r in ranked]
+    bases = [r["screening_basis"] for r in ranked]
+    colors = [
+        ENSEMBLE_COLOR if b == "differently_ordered_pairs" else MFE_COLOR
+        for b in bases
+    ]
+    fig, ax = plt.subplots(figsize=(7, 0.6 * len(ids) + 1.8))
+    y = np.arange(len(ids))[::-1]  # rank 1 at the top
+    ax.barh(y, scores, color=colors)
+    ax.set_yticks(y)
+    ax.set_yticklabels(ids)
+    ax.set_xlabel("screening score (ensemble-vs-MFE disagreement)", fontsize=11)
+    top = max(scores) if scores else 1.0
+    ax.set_xlim(0, max(0.001, top) * 1.15)
+    ax.set_title(
+        "Candidate-parent screening (label-free)\n"
+        "green = differently-ordered variant pairs; orange = headline disagreement",
+        fontsize=10,
+    )
+    fig.tight_layout()
+    return fig
+
+
 def fig_to_base64(fig) -> str:
     """PNG base64 (for embedding in self-contained HTML). Closes the figure."""
     buf = io.BytesIO()

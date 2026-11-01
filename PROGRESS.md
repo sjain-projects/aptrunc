@@ -39,6 +39,24 @@
   only parent_id/name/kind/length/sequence (+ primer boundaries) and variant
   start/end coordinates.
 
+## Task 3 — candidate-parent screening tool (DONE)
+- `aptrunc screen --candidates candidates.csv` (columns id, kind, sequence, optional
+  measured_variants "start-end;start-end"). New `src/aptrunc/screen.py` reuses Task 1
+  (`disagree.analyze`) + Task 2 (`pair_information.variant_scores` /
+  `differently_ordered_pairs`); no scoring reimplemented.
+- Screening criterion (FIXED, in `RULE_TEXT`): rank by the FRACTION of differently-ordered
+  measured-variant pairs when variants are given, else the headline disagreement; both in
+  [0,1] so mixed candidates are comparable; ties broken by id. Integer count also reported.
+- Output: screen_ranking.csv (all Task-1 metrics + variant counts + screening score/basis
+  + rank), screen_ranking.png (`viz.screen_ranking_fig`), screen.json (disclaimer + rule).
+- examples/candidates_example.csv = 3 synthetic DNA parents (SYN1/SYN2 with variants, SYN3
+  without). Example ranking: SYN2 (0.333, variant-pairs) > SYN3 (0.273, headline fallback)
+  > SYN1 (0.000). docs/PARENT_SELECTION.md states the rule, fix-and-record-before-labels,
+  and that screening is label-free but does NOT guarantee a parent is informative.
+- Tests (tests/test_screen.py = 7): rank order + id tie-break; variant-spec parsing incl.
+  errors; missing-column / bad-kind / out-of-range-variant errors; fallback vs variant
+  basis; end-to-end run on the example. Full suite **177**.
+
 ## Task 2 — pair-information diagnostic (coordinates only) (DONE)
 - `src/aptrunc/pair_information.py` reads ONLY coordinate/label-free columns via a
   usecols allow-list (ALLOWED_VARIANT_COLS / ALLOWED_PARENT_COLS); kd_value/kd_sd/
