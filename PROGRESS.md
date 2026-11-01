@@ -39,6 +39,39 @@
   only parent_id/name/kind/length/sequence (+ primer boundaries) and variant
   start/end coordinates.
 
+## Task 4 — interactive UI (DONE)
+- app.py extended from 3 to 7 pages (sidebar): **Home** (default), **Run** (kept),
+  **Explore**, **Disagreement**, **Screen**, **Evaluation (dry run)** (kept), **PREREG
+  status** (kept). Every new page calls the SAME functions as the CLI (pipeline /
+  disagree / pair_information / screen); label-free disclaimer + plain-language help on
+  each control; spinners on folds; `st.cache_data(_compute)` + the on-disk fold cache.
+- Home: one-click preloaded demos (toy/CAP/BP60/KAN) -> shortlist + ensemble/MFE frontier
+  + headline disagreement, no typing; "what you are looking at" panel.
+- Explore: parent picker + temperature (20-45 C, default 37) + min_length + method
+  (ensemble/MFE/both); frontier with knee ("fallback, not a detected knee" kept),
+  ranked shortlist, candidate picker -> parent vs candidate base-pair-probability
+  heatmaps + per-position disruption side by side. (Robustness-panel hook present for
+  Task 5.)
+- Disagreement: live Task 1 (headline metric, scatter, top-k table) + the Task 2
+  differently-ordered-pairs panel for CAP/BP60 (coordinates only).
+- Screen: upload a candidates CSV or use the bundled example -> ranked table + figure.
+- Kept Evaluation (dry run, SYNTHETIC banner + lock panel) and PREREG status; no
+  real-label evaluation path anywhere in the UI.
+- run_demo.sh now opens the browser by default and prints the URL; `--headless` keeps the
+  old no-browser behavior. README gained an "Explore it" section with the one command.
+- Tests (tests/test_app.py = 11; was 5): each new page loads+runs on the toy; UI==CLI
+  identical shortlist AND identical headline disagreement on the toy; a guard that the new
+  pages read parents/variants with a usecols allow-list excluding Kd/ratio/status (driven
+  incl. BP60). Full suite **183**.
+- Test change (HARD LIMIT 3 log): the two original Run-page tests now navigate to the
+  "Run" page first because the new default landing is "Home"; assertions unchanged (NOT
+  weakened).
+- Concern: the KEPT Evaluation dry-run uses `powerstudy_rule.load_real_coords`, which is
+  pre-existing and reads the full variants.csv incl. the `status` column (to filter
+  verified rows); it uses SYNTHETIC labels, never real Kd. Left unmodified to preserve
+  existing behavior/tests; flagged for authors (could switch to a usecols allow-list).
+- LAUNCH: `./run_demo.sh` from this folder (add `--headless` to skip opening a browser).
+
 ## Task 3 — candidate-parent screening tool (DONE)
 - `aptrunc screen --candidates candidates.csv` (columns id, kind, sequence, optional
   measured_variants "start-end;start-end"). New `src/aptrunc/screen.py` reuses Task 1

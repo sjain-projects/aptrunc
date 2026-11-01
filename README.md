@@ -32,22 +32,36 @@ python3.13 -m venv .venv
 > Use the project-local `.venv` created above (or the `.venv/bin/aptrunc` command).
 > `make test`, `make verify`, `make check` and `make prereg-check` all use `.venv`.
 
-## How to run the UI
+## Explore it
+
+One command launches the interactive app from this folder (installs the package into
+`.venv`, opens your browser, and prints the URL):
 
 ```bash
-./run_demo.sh          # installs the package and launches Streamlit (headless)
+./run_demo.sh             # add --headless to serve without opening a browser
 ```
 
-Then open the printed URL. Three pages (sidebar):
-- **Run** — paste/choose a sequence, DNA/RNA, min_length and temperature; see the
-  ranked shortlist, the Pareto frontier with the knee marked (or a labeled fallback),
-  ensemble vs MFE side by side, a parent-vs-candidate base-pair-probability compare
-  view and per-position disruption, download buttons (CSV, figures), and the run
-  config + ViennaRNA version. It calls the same code as `aptrunc run`.
-- **Evaluation (dry run)** — the SYNTHETIC dry-run report (decision + robustness
-  labels, sensitivity grid, limitations). Real-label evaluation is locked while
-  PREREG is unfrozen; there is no path around the gate.
+Then open the printed URL (http://localhost:8501). Pages (sidebar):
+- **Home** — one-click preloaded demos (toy, CAP, BP60, KAN): fold + score and see the
+  shortlist, the ensemble-vs-MFE frontier, and the headline disagreement. No typing.
+- **Run** — bring your own sequence; ranked shortlist, Pareto frontier with the knee
+  (or a labeled fallback), ensemble vs MFE, a parent-vs-candidate base-pair-probability
+  compare view and per-position disruption, downloads, and the run config.
+- **Explore** — pick a parent; set temperature (20-45 C), min length, and method
+  (ensemble / MFE / both); frontier with the knee marked, ranked shortlist, and a
+  candidate picker that shows the parent vs candidate base-pair-probability heatmaps
+  and the per-position disruption side by side.
+- **Disagreement** — the live ensemble-vs-MFE disagreement diagnostic: headline score,
+  the scatter, the top-k overlap table, and the differently-ordered measured-variant
+  pairs for CAP/BP60 (coordinates only).
+- **Screen** — upload a candidates CSV (or use the bundled example) and see the ranked
+  table and figure.
+- **Evaluation (dry run)** — the SYNTHETIC dry-run report (decision + robustness,
+  sensitivity grid, limitations). Real-label evaluation is locked while PREREG is
+  unfrozen; there is no path around the gate.
 - **PREREG status** — read-only `prereg-check` output and the config sha256.
+
+All pages call the same functions as the CLI and use no binding labels.
 
 ## How it works (short)
 1. **Generate** every terminal truncation `(a, b)` = cut `a` nt off the 5' end and
