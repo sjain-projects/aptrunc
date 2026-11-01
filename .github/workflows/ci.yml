@@ -1,0 +1,29 @@
+name: CI
+
+# Run the overclaim scan + full test suite on every push and pull request.
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history + tags, so the PREREG-freeze/git tests behave
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies and package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -e .
+
+      # The Makefile defaults PY to ./.venv/bin/python3; in CI we override it to the
+      # setup-python interpreter. make check runs the overclaim scan + full pytest.
+      - name: make check
+        run: make check PY=python

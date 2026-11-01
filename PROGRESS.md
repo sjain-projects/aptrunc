@@ -39,6 +39,23 @@
   only parent_id/name/kind/length/sequence (+ primer boundaries) and variant
   start/end coordinates.
 
+## Task 6 — RNA path and CI (DONE)
+- tests/test_rna_path.py (7): an RNA sequence folds under **RNA_Turner2004**; DNA and RNA
+  never share a param set (and keep their `kind`); the pipeline, `disagree`, and `screen`
+  paths all work for RNA (record RNA_Turner2004); mixed alphabets raise (T under RNA, U
+  under DNA) in `validate_sequence` and in `screen.load_candidates`. Plus an Explore-page
+  AppTest on "toy RNA".
+- .github/workflows/ci.yml: on push + pull_request, Python 3.11, `pip install -r
+  requirements.txt` + the package, then `make check PY=python` (overrides the Makefile's
+  `.venv` default to the CI interpreter; runs the overclaim scan + full suite).
+  `fetch-depth: 0` so the git/PREREG-freeze tests behave as on a full clone.
+- **UNTESTED HERE:** GitHub Actions cannot be run locally. The workflow is validated only
+  as YAML and by confirming the local `make check PY=python` override resolves to
+  `python scripts/check.py`. The strict pins (numpy 2.3.5, ViennaRNA 2.7.2, scipy 1.18.1,
+  ...) are assumed to have cp311 manylinux wheels; if any lacks a 3.11 Linux wheel, CI
+  would need a pin bump.
+- Full suite **195**.
+
 ## Task 5 — robustness of the scoring (label-free) (DONE)
 - `src/aptrunc/robustness.py` re-scores the SAME candidates under varied folding
   conditions vs the 37 C / DNA_Mathews2004 baseline, reusing the pipeline. The DNA

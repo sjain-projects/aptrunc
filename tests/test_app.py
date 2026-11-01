@@ -85,6 +85,14 @@ def test_app_explore_page_toy():
     assert len(at.dataframe) >= 1  # shortlist auto-computed on the toy
 
 
+def test_app_explore_page_toy_rna():
+    at = _app()
+    at.radio[0].set_value("Explore").run()
+    at.selectbox[0].set_value("toy RNA").run()  # RNA path through the Explore page
+    assert not at.exception
+    assert len(at.dataframe) >= 1
+
+
 def test_app_disagreement_page_toy():
     at = _app()
     at.radio[0].set_value("Disagreement").run()
