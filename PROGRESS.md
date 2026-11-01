@@ -40,6 +40,32 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## A3 — screening + database reconciliation (DONE)
+- `aptrunc ut-screen` (src/aptrunc/ut_screen.py): ranks the Route-A leads that carry
+  in-database coordinates by the EXISTING `pair_information` machinery only (predicted
+  shape change on real coordinates; no affinity value ever read). **39 screenable parents.**
+  Each lead gets an applicability flag from the new shared `applicability.py` (G-quadruplex
+  regex, low-complexity / entropy, length, ensemble-vs-MFE disagreement → OK / CAUTION /
+  UNRELIABLE). Output: docs/UT_LEADS.md (ranked, captioned, label-blind).
+- Top lead by predicted shape change: DOI 10.1021/jf801957h, parent_serial 10000654
+  (4 differently-ordered variant pairs across 4 variants) — flagged **UNRELIABLE** by
+  applicability (short / low-complexity), so it is shown but not recommended. This is a
+  predicted folding result, not evidence that a shortened aptamer binds.
+- Reconciliation against AptaDB (src/aptrunc/ut_screen.py `reconcile`): aggregate counts
+  and identifiers only, never a sequence/affinity copied out of `data/private/`.
+  ut_sequences **1495**, aptadb_sequences **1258**, aptadb_pmids **467**, exact-sequence
+  overlaps **94**, PMID overlaps **508**, length discrepancies **0**. Row-level detail is
+  written to data/private/ut_aptadb_reconciliation_detail.csv (gitignored); the tracked
+  docs/DATABASE_RECONCILIATION.md carries only the aggregate counts.
+- `applicability.py` built here as shared infra (the screen needs a per-lead flag); the
+  `aptrunc check` CLI + docs/APPLICABILITY.md + its own tests come in C1. Applicability
+  thresholds live in configs/diagnostics.yaml (uncalibrated; not tuned against any label).
+- Tests (tests/test_ut_screen.py = 5): screen ranks by predicted shape change and is
+  coordinate-only (no affinity col in output); applicability flags thrombin consensus
+  UNRELIABLE; reconciliation regression counts (94 / 508 / 0); reconciliation copies no
+  sequence into tracked output; screen output carries the folding-prediction disclaimer.
+  Full suite 235 + 5 = **240**; overclaim scan clean.
+
 ## A2 — lead mining (DONE; Route A regression PARTIAL)
 - `aptrunc ut-mine` (src/aptrunc/ut_mine.py): Route A (exact substring within DOI+type,
   >=12 nt, cut type + all match positions, `unambiguous_leaf` tag) + Route B (post-SELEX

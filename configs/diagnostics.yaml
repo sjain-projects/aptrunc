@@ -17,3 +17,13 @@ pair_sample_size: 2000000
 
 # Top-k overlap sizes reported by `aptrunc disagree` (fixed by design).
 top_k: [5, 10, 20]
+
+# Applicability heuristics for `aptrunc check` (UNCALIBRATED warnings, not tuned
+# cutoffs). They flag sequences where the secondary-structure model is least likely to
+# apply. G-quadruplex -> UNRELIABLE (ViennaRNA does not model G4); the rest -> CAUTION.
+applicability:
+  min_length: 25
+  max_length: 150
+  mean_entropy_caution: 1.5          # bits; high mean positional entropy = uncertain fold
+  disagreement_caution: 0.30         # headline ensemble-vs-MFE disagreement over candidates
+  low_complexity_distinct_3mers: 6   # <= this many distinct 3-mers = low complexity

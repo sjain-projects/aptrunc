@@ -330,6 +330,16 @@ def main(argv=None):
     um.add_argument("--clean", default="data/ut/ut_aptamers_clean.csv")
     um.add_argument("--out", default="data/ut/ut_leads.csv")
 
+    us = sub.add_parser(
+        "ut-screen",
+        help="rank UTexas leads by coordinates-only disagreement + reconcile with AptaDB",
+    )
+    us.add_argument("--clean", default="data/ut/ut_aptamers_clean.csv")
+    us.add_argument("--leads", default="data/ut/ut_leads.csv")
+    us.add_argument("--aptadb", default="data/private/aptadb")
+    us.add_argument("--diagnostics", default="configs/diagnostics.yaml")
+    us.add_argument("--config", default="config.yaml")
+
     args = ap.parse_args(argv)
     if args.cmd == "ut-ingest":
         from . import ut_ingest
@@ -343,6 +353,14 @@ def main(argv=None):
         from . import ut_mine
 
         summary = ut_mine.mine(args.clean, args.out)
+        print(json.dumps(summary, indent=2))
+        return
+    if args.cmd == "ut-screen":
+        from . import ut_screen
+
+        summary = ut_screen.screen(
+            args.clean, args.leads, args.diagnostics, args.aptadb, args.config
+        )
         print(json.dumps(summary, indent=2))
         return
     if args.cmd == "validate-data":
