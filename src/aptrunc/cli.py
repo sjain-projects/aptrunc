@@ -340,6 +340,17 @@ def main(argv=None):
     us.add_argument("--diagnostics", default="configs/diagnostics.yaml")
     us.add_argument("--config", default="config.yaml")
 
+    ig = sub.add_parser(
+        "igem-package",
+        help="write docs/IGEM_CURRENT_WORK.md + 4 captioned figures (no labels)",
+    )
+    ig.add_argument("--config", default="config.yaml")
+    ig.add_argument("--data-dir", default="data")
+    ig.add_argument("--diagnostics", default="configs/diagnostics.yaml")
+    ig.add_argument("--out", default="docs/igem_figures")
+    ig.add_argument("--doc", default="docs/IGEM_CURRENT_WORK.md")
+    ig.add_argument("--quiet", action="store_true", help="suppress the progress bar")
+
     args = ap.parse_args(argv)
     if args.cmd == "ut-ingest":
         from . import ut_ingest
@@ -362,6 +373,16 @@ def main(argv=None):
             args.clean, args.leads, args.diagnostics, args.aptadb, args.config
         )
         print(json.dumps(summary, indent=2))
+        return
+    if args.cmd == "igem-package":
+        from . import igem
+
+        cfg = load_config(args.config)
+        igem.build(
+            cfg, args.config, data_dir=args.data_dir, outdir=args.out, doc=args.doc,
+            diagnostics_path=args.diagnostics, progress=not args.quiet,
+        )
+        print(f"wrote {args.doc} and figures to {args.out}")
         return
     if args.cmd == "validate-data":
         from . import validate_data

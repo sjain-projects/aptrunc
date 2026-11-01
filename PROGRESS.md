@@ -40,6 +40,41 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## B0 — iGEM package (DONE)
+- `aptrunc igem-package` (src/aptrunc/igem.py) writes docs/IGEM_CURRENT_WORK.md and
+  docs/igem_figures/ with **four captioned figures** (PNG + SVG + .md caption each):
+  (1) `cap_tradeoff` — CAP length reduction vs predicted shape change, Pareto frontier +
+  shortlist circled + leading knee (10-26, len 17) annotated; (2) `disagreement_scatter`
+  — ensemble vs MFE predicted shape change over all 2210 CAP truncations (headline 0.210,
+  Spearman 0.777); (3) `leads_funnel` — 1902 UTexas rows → 940 mineable → 162 leads → 50
+  with coordinates → 39 screenable parents; (4) `power_projection` — projected PREREG-rule
+  power vs number of parents (SYNTHETIC labels).
+- **Every annotated number is read from a source file**, and the provenance is recorded in
+  docs/igem_figures/igem_data.json (figure → {number: value, source file}). The CAP numbers
+  come from docs/igem_figures/cap_shortlist.json / cap_disagreement.json (written from the
+  same fold/score pass); the funnel from the tracked UTexas CSVs; the projection from
+  docs/igem_figures/power_projection.json.
+- New shared module `src/aptrunc/power_projection.py` (reused by A5): projects the EXACT
+  PREREG rule's ensemble_supported rate for k parents built by sampling CAP/BP60 templates
+  with replacement and planting a SYNTHETIC signal (no real Kd). Honest finding: with a
+  clean signal power rises to ~1.0 by ~8 parents, but under noise the rule's unanimity
+  requirement (every parent must point the same way) keeps power near 0 and even declines —
+  so power comes from parents where the two scores genuinely DISAGREE, not from more
+  CAP/BP60-like parents. Grid/sims configurable in configs/diagnostics.yaml
+  (`power_projection:`); default 400 sims × 400 boot, seed 20261031.
+- Reuses existing machinery: `disagree.analyze` (one fold/score pass feeds both CAP
+  figures), `pipeline.build_shortlist`, `viz.disagreement_scatter_fig`,
+  `powerstudy_rule.{precompute,_plant,_M,_point_dp,_pooled_boot_ci}`.
+- Disclaimers carried on the page + captions: folding ("Computer predictions of folding.
+  They do not show that a shortened aptamer binds its target.") and synthetic
+  ("Synthetic-data results show the method works under stated assumptions. They are not
+  evidence about real aptamers.").
+- Tests (tests/test_igem.py = 9): artifacts present; each figure's numbers match its source
+  JSON; funnel RE-DERIVED from the tracked UTexas CSVs equals the recorded funnel (and is
+  monotone); funnel_counts pure logic; doc carries both disclaimers + no overclaim; power
+  projection deterministic, bounded [0,1], rejects k<2; igem_data.json has no affinity
+  terms. Full suite 240 + 9 = **249**; overclaim scan clean. (Re-run in Phase E.)
+
 ## A3 — screening + database reconciliation (DONE)
 - `aptrunc ut-screen` (src/aptrunc/ut_screen.py): ranks the Route-A leads that carry
   in-database coordinates by the EXISTING `pair_information` machinery only (predicted

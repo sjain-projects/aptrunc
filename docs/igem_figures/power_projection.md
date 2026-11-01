@@ -1,0 +1,1 @@
+Projected power of the PREREG rule vs number of parents (synthetic labels on CAP/BP60-like parents; 400 sims/cell). Synthetic-data results show the method works under stated assumptions. They are not evidence about real aptamers.

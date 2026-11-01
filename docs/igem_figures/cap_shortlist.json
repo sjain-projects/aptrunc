@@ -1,0 +1,48 @@
+{
+  "parent_id": "CAP",
+  "method": "ensemble",
+  "leading_candidate": {
+    "start": 10,
+    "end": 26,
+    "length": 17,
+    "D_norm": 0.12578
+  },
+  "knee_prominence": 0.197984,
+  "shortlist": [
+    {
+      "start": 10,
+      "end": 26,
+      "length": 17,
+      "length_reduction": 0.7875,
+      "D_norm": 0.12578
+    },
+    {
+      "start": 5,
+      "end": 36,
+      "length": 32,
+      "length_reduction": 0.6,
+      "D_norm": 0.11555
+    },
+    {
+      "start": 58,
+      "end": 73,
+      "length": 16,
+      "length_reduction": 0.8,
+      "D_norm": 0.295477
+    },
+    {
+      "start": 3,
+      "end": 36,
+      "length": 34,
+      "length_reduction": 0.575,
+      "D_norm": 0.109589
+    },
+    {
+      "start": 1,
+      "end": 37,
+      "length": 37,
+      "length_reduction": 0.5375,
+      "D_norm": 0.07284
+    }
+  ]
+}

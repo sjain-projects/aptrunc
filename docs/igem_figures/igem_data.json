@@ -1,0 +1,48 @@
+{
+  "seed": 20261031,
+  "figures": {
+    "cap_tradeoff": {
+      "png": "cap_tradeoff.png",
+      "source": "cap_shortlist.json",
+      "numbers": {
+        "leading_start": 10,
+        "leading_end": 26,
+        "leading_length": 17,
+        "leading_D_norm": 0.12578,
+        "knee_prominence": 0.197984,
+        "shortlist_size": 5
+      }
+    },
+    "disagreement_scatter": {
+      "png": "disagreement_scatter.png",
+      "source": "cap_disagreement.json",
+      "numbers": {
+        "headline": 0.210052,
+        "spearman": 0.7768,
+        "n_candidates": 2210,
+        "top5_overlap": 0.4
+      }
+    },
+    "leads_funnel": {
+      "png": "leads_funnel.png",
+      "source": "data/ut/ut_leads.csv + data/ut/ut_aptamers_clean.csv",
+      "numbers": {
+        "ut_rows": 1902,
+        "mineable": 940,
+        "leads": 162,
+        "with_coordinates": 50,
+        "screenable_parents": 39
+      }
+    },
+    "power_projection": {
+      "png": "power_projection.png",
+      "source": "power_projection.json",
+      "numbers": {
+        "corr_CAP": 0.931,
+        "corr_BP60": 0.992,
+        "n_sims": 400,
+        "max_power": 1.0
+      }
+    }
+  }
+}

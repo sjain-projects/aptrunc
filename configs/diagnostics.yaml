@@ -27,3 +27,13 @@ applicability:
   mean_entropy_caution: 1.5          # bits; high mean positional entropy = uncertain fold
   disagreement_caution: 0.30         # headline ensemble-vs-MFE disagreement over candidates
   low_complexity_distinct_3mers: 6   # <= this many distinct 3-mers = low complexity
+
+# Synthetic power projection (aptrunc power-projection / igem-package figure 4).
+# Projects the PREREG rule's ensemble_supported rate as a function of the number of
+# parents, using SYNTHETIC labels on the REAL CAP/BP60 coordinates. No real Kd is used.
+power_projection:
+  parents: [2, 3, 4, 6, 8, 12, 16, 24, 32]   # grid of parent counts (all >= 2)
+  noises: [0.0, 1.0, 2.0]                      # SD of noise added to the planted signal
+  scenario: ensemble_truth                     # null|ensemble_truth|mfe_truth|length_truth
+  n_sims: 400                                  # simulations per (parents, noise) cell
+  n_boot: 400                                  # variant bootstrap resamples per simulation
