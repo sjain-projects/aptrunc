@@ -40,6 +40,30 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## C5 — wet-lab plan + frozen predictions (DONE)
+- `src/aptrunc/plan.py` + `aptrunc plan` (`--parent` / `--sequence` / `--all`). Turns the
+  label-free shortlist into a testable plan: per parent it writes **plan.csv** (rank, kept
+  positions, length, length reduction, predicted shape change, per-candidate applicability
+  flag, and the truncated SEQUENCE), **plan.md** (human-readable, with controls +
+  disclaimers), and **predictions.json** (a FROZEN pre-registration record of the predicted
+  ranking). Reuses pipeline + applicability; reads no label.
+- `predictions.json` is deterministic (NO wall-clock; provenance = config_sha256 + seed) so
+  it does not churn on re-run; it carries the folding disclaimer + a "register before
+  testing; do not edit after" note. The git commit timestamps it.
+- `docs/WETLAB_PROTOCOL.md` (generic): design → register predictions → synthesize (each
+  truncation + full-length parent positive control + scrambled negative control) → assay
+  with the parent paper's method/buffer (ITC/BLI) → pre-registered Kd-ratio readout (PREREG
+  2.0) → interpretation. States plainly that a good predicted shape change is a hypothesis,
+  not a result, and repeats the G-quadruplex (CAP/BP60) + low-power caveats.
+- Example plans committed under `docs/plans/CAP/` and `docs/plans/BP60/`. CAP leading =
+  10-26 (len 17), parent applicability UNRELIABLE (G4); the predicted ranking's sequences
+  are exact subsequences of the parent (test-verified).
+- Tests (tests/test_plan.py = 6): build_plan writes label-free artifacts; plan sequences
+  match their coordinates; predictions.json deterministic; committed CAP/BP60 examples
+  (CAP leading 10-26, UNRELIABLE, config hash matches live config); protocol has disclaimer
+  + controls + PREREG + no overclaim; CLI `plan --sequence`. Full suite 266 + 6 = **272**;
+  overclaim clean.
+
 ## C4 — predicted melting midpoint (Tm) (DONE)
 - `src/aptrunc/melting.py` + `aptrunc melting` (`--parent` / `--sequence` / `--all`). Folds
   a sequence across a 10-90 C sweep (reusing the `fold` seam, cached per temperature) and

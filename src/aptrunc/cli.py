@@ -355,6 +355,22 @@ def main(argv=None):
     ig.add_argument("--doc", default="docs/IGEM_CURRENT_WORK.md")
     ig.add_argument("--quiet", action="store_true", help="suppress the progress bar")
 
+    pl = sub.add_parser(
+        "plan",
+        help="wet-lab test plan + frozen predictions for a parent (no labels)",
+    )
+    pl.add_argument("--parent", help="parent_id in data/parents.csv (e.g. CAP, BP60)")
+    pl.add_argument("--sequence", help="raw sequence (use with --kind and --name)")
+    pl.add_argument("--kind", choices=["DNA", "RNA"], help="alphabet for --sequence")
+    pl.add_argument("--name", default="custom", help="display name for --sequence")
+    pl.add_argument("--size", type=int, help="shortlist size (default config value)")
+    pl.add_argument("--all", action="store_true",
+                    help="write docs/WETLAB_PROTOCOL.md + CAP/BP60 example plans")
+    pl.add_argument("--config", default="config.yaml")
+    pl.add_argument("--data-dir", default="data")
+    pl.add_argument("--diagnostics", default="configs/diagnostics.yaml")
+    pl.add_argument("--out", default="results/plan")
+
     ml = sub.add_parser(
         "melting",
         help="predicted melting midpoint (Tm) from a folding temperature sweep (no labels)",
@@ -417,6 +433,31 @@ def main(argv=None):
             diagnostics_path=args.diagnostics, progress=not args.quiet,
         )
         print(f"wrote {args.doc} and figures to {args.out}")
+        return
+    if args.cmd == "plan":
+        from . import plan as plan_mod
+
+        if args.all:
+            out = plan_mod.generate_examples(args.config, args.data_dir, args.diagnostics)
+            print(json.dumps({"wrote": "docs/WETLAB_PROTOCOL.md + docs/plans/",
+                              "parents": list(out)}, indent=2))
+            return
+        cfg = load_config(args.config)
+        if args.parent:
+            row = load_parent_row(args.parent, args.data_dir)
+            seq = row["sequence"].strip().upper()
+            kind = row.get("kind", cfg.folding.kind_default).strip().upper()
+            name, pid = row["name"], row["parent_id"]
+        elif args.sequence:
+            kind = (args.kind or cfg.folding.kind_default).upper()
+            seq = validate_sequence(args.sequence, kind, cfg.candidates.min_length)
+            name = pid = args.name
+        else:
+            raise SystemExit("provide --parent, --sequence, or --all")
+        outdir = Path(args.out) / pid
+        summary = plan_mod.build_plan(seq, name, pid, kind, cfg, args.config,
+                                      args.diagnostics, outdir, size=args.size)
+        print(json.dumps(summary, indent=2))
         return
     if args.cmd == "melting":
         from . import melting
