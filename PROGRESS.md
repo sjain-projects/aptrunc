@@ -40,6 +40,30 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## C1 — applicability check (DONE)
+- `aptrunc check` (CLI around the existing src/aptrunc/applicability.py): `--sequence`
+  (+`--kind`), `--parent`, `--parent-csv`, `--no-fold` (cheap checks only), and `--all`
+  (writes docs/APPLICABILITY.md). Short sequences are allowed on purpose (flagging them is
+  the point), so `check` bypasses the run-time min-length gate.
+- Verdict precedence UNRELIABLE (any G-quadruplex; ViennaRNA cannot model G4) > CAUTION
+  (length out of [25,150], low complexity <=6 distinct 3-mers, mean positional entropy
+  >1.5 bits, or ensemble-vs-MFE disagreement >0.30) > OK. Thresholds come from
+  configs/diagnostics.yaml (uncalibrated warnings, not tuned cutoffs).
+- **Honest finding (flagged for authors + final report):** the two primary parents CAP and
+  BP60 BOTH trip the G-quadruplex flag → **UNRELIABLE**. Their `g4_status` in
+  data/parents.csv is NOT_ASSESSED and the canonical secondary-structure model does not
+  represent G4 folding, so their predicted shape change assumes a fold that may not be the
+  real one. Stated plainly in docs/APPLICABILITY.md. KAN → **CAUTION** (high entropy + high
+  disagreement). thrombin consensus GGTTGGTGTGGTTGG → **UNRELIABLE** (G4 + short + low
+  complexity). A varied 40-mer control → **OK**.
+- docs/APPLICABILITY.md documents the rules/thresholds + the benchmark/example verdict
+  table + the CAP/BP60 caveat; carries the folding disclaimer.
+- Tests (tests/test_applicability.py = 6): G4 detection; cheap benchmark/example verdicts
+  (CAP/BP60 UNRELIABLE, KAN not-UNRELIABLE, thrombin UNRELIABLE, control OK); entropy +
+  disagreement rules via an injected fold result (no enumeration); thresholds load from
+  diagnostics; committed doc has the disclaimer + CAP/BP60 caveat + no overclaim; verdict is
+  label-free. Full suite 249 + 6 = **255**; overclaim scan clean.
+
 ## B0 — iGEM package (DONE)
 - `aptrunc igem-package` (src/aptrunc/igem.py) writes docs/IGEM_CURRENT_WORK.md and
   docs/igem_figures/ with **four captioned figures** (PNG + SVG + .md caption each):

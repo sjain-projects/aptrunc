@@ -94,6 +94,91 @@ def check(seq, kind="DNA", thresholds=None, pf=None, headline=None) -> dict:
     }
 
 
+DISCLAIMER = ("Computer predictions of folding. They do not show that a shortened "
+              "aptamer binds its target.")
+
+# fixed, public example sequences for the doc (thrombin 15-mer consensus + a control)
+DOC_EXAMPLES = [
+    ("thrombin consensus (15-mer)", "GGTTGGTGTGGTTGG", "DNA"),
+    ("synthetic control (varied 40-mer)", "ACGTCAGTCTGACTTGCAATCGGATCCAGTTACGATCGAT", "DNA"),
+]
+
+
+def _rules_cell(res: dict) -> str:
+    return ", ".join(r["rule"] for r in res["rules_fired"]) or "(none)"
+
+
+def generate_report(cfg_path="config.yaml", data_dir="data",
+                    diag_path="configs/diagnostics.yaml",
+                    out_doc="docs/APPLICABILITY.md") -> str:
+    """Run the applicability check on the benchmark parents (CAP, BP60, KAN) and two fixed
+    public examples, and write docs/APPLICABILITY.md. Folds via the shared pipeline; reads
+    no outcome label / affinity value."""
+    import csv
+    from pathlib import Path
+
+    from .config import load_config
+
+    t = load_thresholds(diag_path)
+    parents = {r["parent_id"]: r for r in
+               csv.DictReader(open(Path(data_dir) / "parents.csv"))}
+    rows = []  # (label, kind, length, verdict)
+    for pid in ("CAP", "BP60", "KAN"):
+        r = parents[pid]
+        seq = r["sequence"].strip().upper()
+        res = check_sequence(seq, r["kind"], cfg=load_config(cfg_path),
+                             diag_path=diag_path)
+        rows.append((pid, r["kind"], len(seq), res))
+    for label, seq, kind in DOC_EXAMPLES:
+        res = check_sequence(seq, kind, cfg=load_config(cfg_path), diag_path=diag_path)
+        rows.append((label, kind, len(seq), res))
+
+    L = [
+        "# Applicability of the folding model (uncalibrated warnings)\n",
+        f"> {DISCLAIMER}\n",
+        "`aptrunc check` flags sequences where the ViennaRNA secondary-structure model is "
+        "least likely to apply, so predicted shape change should be read with extra "
+        "caution. These are **uncalibrated heuristics (warnings), not tuned cutoffs**, and "
+        "they say nothing about binding.\n",
+        "## Rules and thresholds",
+        "| rule | severity | threshold (configs/diagnostics.yaml) |",
+        "|---|---|---|",
+        "| G-quadruplex motif (4 G-runs, short loops) | UNRELIABLE | ViennaRNA does not "
+        "model G4 |",
+        f"| length out of range | CAUTION | < {t['min_length']} or > {t['max_length']} nt |",
+        f"| low complexity | CAUTION | <= {t['low_complexity_distinct_3mers']} distinct "
+        "3-mers |",
+        f"| high mean positional entropy | CAUTION | > {t['mean_entropy_caution']} bits |",
+        f"| high ensemble-vs-MFE disagreement | CAUTION | > {t['disagreement_caution']} |\n",
+        "Verdict precedence: **UNRELIABLE** (any G-quadruplex) > **CAUTION** (any other "
+        "flag) > **OK**.\n",
+        "## Benchmark parents and examples",
+        "| sequence | kind | length | verdict | rules fired |",
+        "|---|---|---|---|---|",
+    ]
+    for label, kind, n, res in rows:
+        L.append(f"| {label} | {kind} | {n} | **{res['overall']}** | {_rules_cell(res)} |")
+    L += [
+        "\n## What the flags mean here",
+        "- **CAP and BP60 trip the G-quadruplex flag.** Both carry G-rich runs (their "
+        "`g4_status` in `data/parents.csv` is NOT_ASSESSED), and the standard ViennaRNA "
+        "model does not represent G-quadruplex folding. This is a genuine limitation of "
+        "the folding model on these two parents: the predicted shape change assumes "
+        "canonical secondary structure, which may not be the folded state. It should be "
+        "stated plainly wherever CAP/BP60 predictions are shown.",
+        "- **KAN** draws a CAUTION for high positional entropy and high ensemble-vs-MFE "
+        "disagreement: its fold is less certain, so single-structure readings are weaker.",
+        "- **thrombin consensus** is UNRELIABLE on every count (G-quadruplex, short, low "
+        "complexity) -- a classic G4 aptamer the canonical model is not built for.",
+        "- A flag is a reason to check, not a verdict about binding. No affinity value or "
+        "outcome label is read by this tool.\n",
+        "Regenerate with `aptrunc check --all`.\n",
+    ]
+    Path(out_doc).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_doc).write_text("\n".join(L) + "\n")
+    return str(out_doc)
+
+
 def check_sequence(seq, kind="DNA", cfg=None, diag_path="configs/diagnostics.yaml",
                    with_disagreement=True):
     """Convenience: fold the sequence and (optionally) compute headline disagreement over

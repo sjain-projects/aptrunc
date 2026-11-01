@@ -351,6 +351,23 @@ def main(argv=None):
     ig.add_argument("--doc", default="docs/IGEM_CURRENT_WORK.md")
     ig.add_argument("--quiet", action="store_true", help="suppress the progress bar")
 
+    ck = sub.add_parser(
+        "check",
+        help="applicability check: flag sequences where the folding model may not apply",
+    )
+    ck.add_argument("--parent", help="parent_id in data/parents.csv (e.g. CAP, BP60)")
+    ck.add_argument("--parent-csv", help="CSV with columns id, kind, sequence")
+    ck.add_argument("--sequence", help="raw sequence (use with --kind)")
+    ck.add_argument("--kind", choices=["DNA", "RNA"], help="alphabet for --sequence")
+    ck.add_argument("--name", default="query", help="display name for --sequence")
+    ck.add_argument("--no-fold", action="store_true",
+                    help="cheap checks only (skip folding and disagreement)")
+    ck.add_argument("--all", action="store_true",
+                    help="run CAP, BP60, KAN + examples and (re)write docs/APPLICABILITY.md")
+    ck.add_argument("--config", default="config.yaml")
+    ck.add_argument("--data-dir", default="data")
+    ck.add_argument("--diagnostics", default="configs/diagnostics.yaml")
+
     args = ap.parse_args(argv)
     if args.cmd == "ut-ingest":
         from . import ut_ingest
@@ -383,6 +400,43 @@ def main(argv=None):
             diagnostics_path=args.diagnostics, progress=not args.quiet,
         )
         print(f"wrote {args.doc} and figures to {args.out}")
+        return
+    if args.cmd == "check":
+        from . import applicability
+
+        if args.all:
+            path = applicability.generate_report(
+                args.config, args.data_dir, args.diagnostics
+            )
+            print(f"wrote {path}")
+            return
+        thr = applicability.load_thresholds(args.diagnostics)
+        # resolve inputs WITHOUT the run-time min-length gate (short seqs are the point)
+        queries = []  # (name, kind, seq)
+        if args.parent:
+            row = load_parent_row(args.parent, args.data_dir)
+            queries.append((row["parent_id"], row.get("kind", "DNA").strip().upper(),
+                            row["sequence"].strip().upper()))
+        elif args.parent_csv:
+            for r in csv.DictReader(open(args.parent_csv)):
+                queries.append((r.get("name", r["id"]),
+                                r.get("kind", "DNA").strip().upper(),
+                                r["sequence"].strip().upper()))
+        elif args.sequence:
+            queries.append((args.name, (args.kind or "DNA").upper(),
+                            args.sequence.strip().upper()))
+        else:
+            raise SystemExit("provide --parent, --parent-csv, --sequence, or --all")
+        cfg = load_config(args.config)
+        for name, kind, seq in queries:
+            if args.no_fold:
+                res = applicability.check(seq, kind, thr)
+            else:
+                res = applicability.check_sequence(
+                    seq, kind, cfg=load_config(args.config), diag_path=args.diagnostics
+                )
+            print(json.dumps({"name": name, "kind": kind, "length": len(seq), **res},
+                             indent=2))
         return
     if args.cmd == "validate-data":
         from . import validate_data
