@@ -15,7 +15,77 @@
 > pass, and examples. Nothing here reads real Kd / outcome labels. Branch: `main`.
 > Uses the project-local `.venv/bin/python3`.
 
-<!-- FINAL_REPORT_PLACEHOLDER: filled in Task 8 -->
+# ===================== FINAL REPORT (this run; read first) =====================
+
+**1. Per-task status (all DONE) and tests.** Preflight, Task 0, 1, 2, 3, 4, 5, 6, 7, 8
+all DONE. Test count **197** vs **baseline 156** (+41 added; none weakened or deleted;
+one logged navigation change in tests/test_app.py). One commit per task on `main`,
+nothing pushed.
+
+**2. Gate checks.** `make prereg-check` = PASS (UNFROZEN as expected; config.yaml
+sha256 6ca19c1f… unchanged). `make verify` = determinism PASS + full suite 197 passed.
+`scripts/check.py` overclaim scan = clean. data/variants.csv and data/parents.csv
+re-hash to the preflight values; `git diff` for config.yaml and PREREG.md vs session
+start is empty.
+
+**3. Headline disagreement + why power was ~0.** Over ALL enumerated candidates
+(Task 1): CAP **0.210**, BP60 **0.219**, KAN **0.452** (0 = identical ranking, 1 =
+fully reversed). At the MEASURED variant coordinates (Task 2, coordinates only):
+CAP **7/45** variant pairs (0.156) and BP60 **9/55** (0.164) are ordered differently
+by ensemble vs MFE; the other ~84% are ordered identically and cancel exactly in the
+ensemble-minus-MFE pairwise concordance. So only ~7-9 pairs per parent can move d_p,
+and only if they straddle success/failure. Plain verdict: this bound PARTLY explains
+the ~0 power — it tightly limits how large d_p can be — but since neither parent has
+0 differently-ordered pairs, the bound does not pin d_p to exactly 0; the remaining
+cause is small n (2 parents, within-parent bootstrap, the both-parents-plus-CI rule).
+The fix is label-free screening of more parents (Task 3) chosen for many
+differently-ordered pairs, recorded before unblinding.
+
+**4. Launch the UI.** From this folder:
+```
+./run_demo.sh                 # opens your browser at http://localhost:8501
+./run_demo.sh --headless      # serve without opening a browser
+```
+Pages: **Home** (one-click toy/CAP/BP60/KAN demos: shortlist + ensemble-vs-MFE
+frontier + headline disagreement); **Run** (bring your own sequence); **Explore**
+(parent + temperature 20-45 C + min_length + method; frontier with knee/fallback,
+shortlist, candidate picker -> parent vs candidate bpp heatmaps + per-position trace;
+a saved-robustness panel); **Disagreement** (live headline + scatter + top-k table +
+the CAP/BP60 differently-ordered-pairs panel); **Screen** (upload a CSV or use the
+example -> ranked table + figure); **Evaluation (dry run)** (SYNTHETIC banner + lock
+panel); **PREREG status** (read-only). No page offers a real-label path.
+
+**5. Robustness summary (label-free, nothing tuned).** Top-5 shortlist overlap vs the
+37 C / DNA_Mathews2004 baseline, and knee shift: CAP overlap 0.00-1.00, knee shift
+<=8 nt; BP60 overlap 0.20-1.00, knee shift <=2 nt (most stable); KAN overlap
+0.00-1.00, knee jumps 63 nt under DNA_Mathews1999. Only two DNA parameter sets are
+available (Mathews2004, Mathews1999); salt is supported. Reading: the recommendation
+can move materially with temperature, parameter set, and salt, so any single-condition
+shortlist is a caveat, not a fixed answer. Full table in docs/ROBUSTNESS.md.
+
+**6. Concerns for authors.** (a) The KEPT Evaluation dry-run reaches
+`powerstudy_rule.load_real_coords`, which is pre-existing and reads the full
+variants.csv incl. the `status` column (to filter verified rows); it uses SYNTHETIC
+labels and never real Kd, but if strict status/Kd isolation is wanted it could switch
+to a usecols allow-list. I left it unmodified to preserve existing behavior/tests.
+(b) The CI workflow is UNTESTED here (GitHub Actions can't run locally); the strict
+pins are assumed to have cp311 Linux wheels. (c) `disagree`/`screen --parent` resolve
+sequences via the pre-existing `cli.load_parent_row`, which loads the whole parents.csv
+row (the parent's own kd_value sits unused in the dict); never variants.csv, never a
+variant outcome. (d) Across ALL candidates the two scores disagree more (0.21-0.45)
+than at the few measured coordinates; the power problem is specifically coordinate-level.
+(e) Screening ranks on disagreement: label-free, but it does NOT guarantee a top-ranked
+parent is informative about function.
+
+**7. What to do next.** (i) Fix and RECORD the screening rule + candidate list, then
+run `aptrunc screen` and pick new benchmark parents with many differently-ordered
+pairs, all BEFORE unblinding any Kd. (ii) Push to confirm the GitHub Actions CI runs
+green (I did not push). (iii) If a notebook is wanted, `pip install nbformat` and add
+examples/quickstart.ipynb (skipped here). (iv) Freezing PREREG remains the authors'
+step and is not needed for these label-free tools. Nothing here is described as
+validated; real-label evaluation has not been run.
+
+
 
 ## PREFLIGHT (this run)
 - Branch `main`; working tree clean at start; remote `mine` = github.com/jismv/aptrunc (never pushed).
@@ -38,6 +108,23 @@
   conservative I also avoid parents.csv `kd_value`/`kd_sd`: the label-free tools read
   only parent_id/name/kind/length/sequence (+ primer boundaries) and variant
   start/end coordinates.
+
+## Task 8 — self-review (DONE)
+- Gate hunt (git grep): the only variants.csv readers are `pair_information` (usecols
+  allow-list, coordinates only — new), and the pre-existing `evaluate.py` (gated by
+  is_prereg_frozen), `powerstudy_rule.py` (dryrun, synthetic labels), `validate_data.py`
+  (integrity), `build_data.py` (writer). No real-label entry point
+  (evaluate_real/build_final_eval_report/generate_eval_figures/aggregate_paired/
+  load_benchmark/evaluate_parent) is referenced by cli.py, app.py, examples, or the
+  Makefile. So no CLI command, Makefile target, UI page, or example reads variant Kd or
+  runs real-label evaluation while unfrozen.
+- Forbidden words (#4: validated/proves/proven/prove/discovery/revolutionary): git grep
+  across tracked files (excluding PROGRESS/CONTEXT/PREREG) finds none; overclaim scan clean.
+- data/variants.csv = 74487bd2…, data/parents.csv = 2957adf5… — identical to preflight.
+  `git diff 63cfc22 -- config.yaml PREREG.md` empty (both unchanged since session start).
+- Determinism: `aptrunc disagree --parent CAP` twice and `aptrunc screen` on the example
+  twice gave byte-identical JSON + CSV (sha256 match).
+- make prereg-check PASS (UNFROZEN); make verify determinism PASS + full suite **197**.
 
 ## Task 7 — examples (DONE)
 - examples/quickstart.py: a commented Python-API walkthrough on the toy that mirrors the
