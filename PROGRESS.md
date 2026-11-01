@@ -40,6 +40,22 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## C2 — candidate-space constraints for run (DONE)
+- `src/aptrunc/constraints.py` + three OPT-IN flags on `aptrunc run`: `--keep START-END`
+  (candidate must retain those 1-based positions), `--max-length L` (kept length <= L),
+  `--trim-primers` (remove both primer regions: retained region strictly inside
+  (primer_5p_end, primer_3p_start), from the parent row). They filter the candidate set
+  before scoring; the score itself is unchanged.
+- Default `run` (no flag) is **byte-identical** — confirmed by `make verify` (CAP/BP60
+  hashes unchanged + determinism PASS). When a constraint is active the summary gains a
+  `constraints` field and the candidate set shrinks (e.g. CAP: 2210 → 596 with
+  `--keep 46-50 --max-length 40` → leading 46-73; → 351 with `--trim-primers` → leading
+  44-58). Empty result or `--trim-primers` without primers fails with a clear message.
+- Tests (tests/test_constraints.py = 8): parse_keep; is_active; keep/max_length/trim_primers
+  filtering; no-constraint passthrough; empty-result SystemExit; CLI opt-in (default has no
+  constraints key, `--max-length` shrinks the set). Full suite 314 + 8 = **322**; overclaim
+  clean; `make verify` PASS.
+
 ## D5 — constrained learning + learning curves (DONE)
 - `src/aptrunc/ml_design.py` + `aptrunc ml-design` + `docs/ML_DESIGN.md` +
   `docs/DATA_REQUIREMENTS.md` + **`ML_PREREG_ADDENDUM_DRAFT.md`** (new draft; PREREG.md

@@ -75,8 +75,13 @@ def run_parent(
     cfg_path: str,
     outdir: Path,
     progress: bool = False,
+    constraints: dict = None,
 ) -> dict:
     pf, cand = pipeline.score_all_candidates(cfg, seq, progress=progress)
+    from . import constraints as constraints_mod
+
+    if constraints_mod.is_active(constraints):
+        cand = constraints_mod.apply(cand, constraints)
     kind, temp, salt = (
         cfg.folding.kind_default,
         cfg.folding.temperature_C,
@@ -237,6 +242,11 @@ def main(argv=None):
         "--consensus", action="store_true",
         help="also rank across folding temperatures (writes consensus.json + CSV)",
     )
+    r.add_argument("--keep", help="constraint: candidate must RETAIN positions START-END")
+    r.add_argument("--max-length", dest="max_length_c", type=int,
+                   help="constraint: only candidates with kept length <= this")
+    r.add_argument("--trim-primers", action="store_true",
+                   help="constraint: remove both primer regions (needs --parent primers)")
 
     rp = sub.add_parser("report", help="write a self-contained HTML report (no labels)")
     rp.add_argument("--parent", help="parent_id in data/parents.csv")
@@ -769,12 +779,32 @@ def main(argv=None):
             cfg.candidates.min_length = args.min_length
         if args.seed is not None:
             cfg.seed = args.seed
+        from . import constraints as constraints_mod
+
+        constraints = None
+        if args.keep or args.max_length_c or args.trim_primers:
+            primer5 = primer3 = None
+            if args.trim_primers and args.parent:
+                prow = load_parent_row(args.parent, args.data_dir)
+                primer5 = int(prow["primer_5p_end"]) if prow.get("primer_5p_end") else None
+                primer3 = (int(prow["primer_3p_start"])
+                           if prow.get("primer_3p_start") else None)
+            constraints = {
+                "keep": constraints_mod.parse_keep(args.keep) if args.keep else None,
+                "max_length": args.max_length_c,
+                "trim_primers": args.trim_primers,
+                "primer5": primer5,
+                "primer3": primer3,
+            }
         for seq, name, pid, kind in _resolve_inputs(args, cfg):
             cfg.folding.kind_default = kind
             outdir = Path(args.out) / pid
             summary = run_parent(
-                seq, name, pid, cfg, args.config, outdir, progress=not args.quiet
+                seq, name, pid, cfg, args.config, outdir, progress=not args.quiet,
+                constraints=constraints,
             )
+            if constraints_mod.is_active(constraints):
+                summary["constraints"] = constraints_mod.describe(constraints)
             if getattr(args, "consensus", False):
                 from . import consensus as consensus_mod
 
