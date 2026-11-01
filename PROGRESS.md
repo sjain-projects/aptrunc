@@ -40,6 +40,28 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## C3 — consensus across folding temperatures (DONE)
+- `src/aptrunc/consensus.py` re-scores the SAME terminal candidates at 25/30/37/42 C and
+  ranks them by a **consensus** (mean rank across temperatures), then reports how much the
+  consensus shortlist agrees with the single-condition (37 C) shortlist. Reuses the
+  existing pipeline (score_all_candidates / analyze_method / build_shortlist); candidate
+  generation is identical across temperatures so rows align by index. Reads no label.
+- Exposed as **`aptrunc run --parent <ID> --consensus`** (opt-in: writes consensus.json +
+  consensus_candidates.csv into the run dir and adds a consensus block to the summary; the
+  default `run` output is byte-identical — confirmed by `make verify`, CAP/BP60 hashes
+  unchanged) and `python -m aptrunc.consensus` (writes docs/CONSENSUS.md over CAP/BP60/KAN).
+- **Consensus vs single-condition (for the final report):** CAP leading 10-26 single =
+  10-26 consensus (agree), overlap 0.40, Spearman 0.994; BP60 39-60 = 39-60 (agree),
+  overlap 1.00, Spearman 0.993; KAN 81-98 = 81-98 (agree), overlap 0.40, Spearman 0.972.
+  The leading candidate agrees for all three, but CAP/KAN shortlists reshuffle below the
+  leader (overlap 0.40) and CAP's per-temperature leader moves (25 C 9-26, 42 C 6-29) — a
+  genuine temperature caveat on any single-condition shortlist. BP60 is fully stable.
+- Tests (tests/test_consensus.py = 5): structure + bounds on a toy; determinism; files
+  written are label-free and the caller's cfg temperature is restored; `--consensus` is
+  opt-in via the CLI (no consensus.json without the flag); committed doc has disclaimer +
+  the three parents + no overclaim. Full suite 255 + 5 = **260**; overclaim clean;
+  `make verify` PASS.
+
 ## C1 — applicability check (DONE)
 - `aptrunc check` (CLI around the existing src/aptrunc/applicability.py): `--sequence`
   (+`--kind`), `--parent`, `--parent-csv`, `--no-fold` (cheap checks only), and `--all`

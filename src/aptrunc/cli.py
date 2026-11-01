@@ -233,6 +233,10 @@ def main(argv=None):
     r.add_argument("--data-dir", default="data")
     r.add_argument("--out", default="results")
     r.add_argument("--quiet", action="store_true", help="suppress the progress bar")
+    r.add_argument(
+        "--consensus", action="store_true",
+        help="also rank across folding temperatures (writes consensus.json + CSV)",
+    )
 
     rp = sub.add_parser("report", help="write a self-contained HTML report (no labels)")
     rp.add_argument("--parent", help="parent_id in data/parents.csv")
@@ -549,6 +553,19 @@ def main(argv=None):
             summary = run_parent(
                 seq, name, pid, cfg, args.config, outdir, progress=not args.quiet
             )
+            if getattr(args, "consensus", False):
+                from . import consensus as consensus_mod
+
+                cfg.folding.kind_default = kind
+                csummary = consensus_mod.run_consensus(seq, name, pid, cfg, outdir)
+                summary["consensus"] = {
+                    "shortlist_overlap_fraction": csummary["shortlist_overlap_fraction"],
+                    "spearman_consensus_vs_single": csummary[
+                        "spearman_consensus_vs_single"
+                    ],
+                    "leading_agrees": csummary["leading_agrees"],
+                    "temperatures_C": csummary["temperatures_C"],
+                }
             print(json.dumps(summary, indent=2))
 
 
