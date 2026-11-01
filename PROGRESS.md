@@ -39,6 +39,31 @@
   only parent_id/name/kind/length/sequence (+ primer boundaries) and variant
   start/end coordinates.
 
+## Task 2 — pair-information diagnostic (coordinates only) (DONE)
+- `src/aptrunc/pair_information.py` reads ONLY coordinate/label-free columns via a
+  usecols allow-list (ALLOWED_VARIANT_COLS / ALLOWED_PARENT_COLS); kd_value/kd_sd/
+  ratio_vs_parent/censored_no_binding/status are never loaded. Scores each measured
+  variant by reusing `fold()` + `score.score_candidate` (no reimplementation);
+  length_only reuses `baselines.score_length_only`.
+- Per parent (CAP 10, BP60 11): Spearman/Kendall of ensemble, MFE and length_only vs
+  fraction deleted; ensemble~MFE rank agreement; and the NUMBER + FRACTION of variant
+  pairs the two scores order differently (the only pairs that can move the
+  ensemble-minus-MFE concordance).
+- Real numbers: CAP **7/45 (0.156)** differently-ordered, ens~MFE Spearman 0.83; BP60
+  **9/55 (0.164)**, Spearman 0.88. length_only Spearman vs fraction deleted = 1.00
+  (length_only IS fraction deleted).
+- docs/PAIR_INFORMATION.md states the bound: pairs both scores order the same way
+  cancel in the ensemble-minus-MFE difference, so only the differently-ordered pairs
+  matter; d = 0 would pin d_p = 0 for every labeling. Plain verdict = **PARTLY**: ~84%
+  of pairs cancel so power is tightly limited, but neither parent is at 0, so small n
+  is the remaining cause; the fix is to screen new parents with MANY differently-ordered
+  pairs (Task 3).
+- Tests (tests/test_pair_information.py = 6): monkeypatch guard that the loaders pass a
+  usecols excluding every forbidden column (fails if usecols=None or lists Kd/ratio/
+  status); poisoned-CSV guard that forbidden values never reach outputs; variant counts
+  10/11; differently-ordered identical->0 / reversed->all; analyze_parent has no outcome
+  columns + deterministic; doc writes. Full suite **170**.
+
 ## Task 1 — disagreement diagnostic (DONE)
 - `aptrunc disagree` (--parent | --parent-csv | --sequence+--kind; --out; --all). New
   `src/aptrunc/disagree.py` (headline score defined ONCE) + `diagnostics.py` (loads the
