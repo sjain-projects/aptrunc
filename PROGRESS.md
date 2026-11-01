@@ -22,6 +22,24 @@
   pyproject `[dev]`) for Task 2 property tests. Not a runtime dependency; the property
   tests also guard with `importorskip`, and CI installs requirements.txt so it is present.
 
+## Task 2 — exactness validation vs exhaustive enumeration (DONE)
+- `src/aptrunc/exact_enum.py`: an INDEPENDENT enumerator of all nested canonical (incl.
+  GU/GT wobble) structures with min hairpin TURN=3 for short sequences; exact Boltzmann
+  weights from `fc.eval_structure` (same energy model as the pf); exact Z/G, bpp
+  marginals, and MFE. Shares no code with McCaskill/Zuker.
+- Verified vs ViennaRNA 2.7.2 (docs/EXACTNESS.md): **max bpp err 5.3e-4, max ensemble
+  free-energy err 5.5e-4 kcal/mol, MFE energy err 0.0 and the MFE structure identical in
+  every case; D from ViennaRNA bpp vs D from the exact ensemble max err 8.9e-5.** Errors
+  are ViennaRNA's internal dekacal rounding; the canonical+wobble pair set reproduces
+  Vienna's ensemble (tight agreement confirms it).
+- Tests (tests/test_exact_enum.py = 6): enumeration matches pf/bpp/MFE within tol;
+  D(vienna) == D(enum) within tol; DNA+RNA both covered; a ViennaRNA version/results
+  GUARD with hardcoded 2.7.2 values (TOY mfe -4.8, ens -5.0246, D(4,4)=0.206168/0.0,
+  D(7,0)=0.412214/0.5) that fails loudly on drift; and TWO hypothesis property tests
+  (invariants P1/P2/P4 on random candidates; short-sequence enumeration agreement).
+- Decision: tolerances set ~4x above measured maxima (bpp/G 2e-3, MFE 1e-6, D 1e-3).
+  hypothesis pinned (Task 1); property tests guard with importorskip. Full suite **203**.
+
 ## Task 1 — formal specification docs/MATH.md (DONE)
 - Notation + definitions: Boltzmann ensemble, partition function Z and RT, bpp matrix,
   per-position categorical distribution over {unpaired, paired-with-retained-j, lumped
