@@ -22,6 +22,24 @@
   pyproject `[dev]`) for Task 2 property tests. Not a runtime dependency; the property
   tests also guard with `importorskip`, and CI installs requirements.txt so it is present.
 
+## Task 4 — statistical-machinery verification (simulation) (DONE)
+- `src/aptrunc/stats_validation.py` simulates 2 parents x 10 variants (5 successes each)
+  with synthetic ensemble/MFE scores and runs the ACTUAL PREREG machinery (`preregeval`
+  concordance, variant-level bootstrap, `decide`). The PREREG rule is NOT changed.
+- docs/STATS_VALIDATION.md (R=150, 1000 bootstrap resamples, 300 permutations):
+  - **95% bootstrap coverage:** ensemble-stronger 0.96, weak-edge 0.95, equal-predictive
+    0.90 (slightly low at the true=0 boundary with ~10 variants — finite-sample, wide CIs).
+  - **Type-I of the decision rule:** identical scores 0.000, independent noise 0.060,
+    equal signal 0.053 — low/conservative (needs both parents same sign AND pooled CI
+    excluding 0; exactly 0 when the two scores are identical).
+  - **Permutation sanity check:** type-I near nominal (0.000 / 0.067 / 0.047), looser than
+    the PREREG rule, as expected.
+- Honest reading: the estimator/rule are approximately calibrated; this says nothing about
+  whether either method predicts binding on real aptamers.
+- Tests (tests/test_stats_validation.py = 5): true-diff sign; identical -> type-I exactly
+  0; null type-I controlled; coverage reasonable + deterministic; permutation p in (0,1].
+  Full suite **212**.
+
 ## Task 3 — numerical and computational analysis (DONE)
 - Vectorized `fold._positional_entropy` (was an O(n^2) per-position Python loop called on
   every fold). **BYTE-IDENTICAL pipeline outputs:** `make verify` CAP/BP60 CSV hashes are
