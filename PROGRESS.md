@@ -10,7 +10,56 @@
 > verification, ablations, an exploratory second estimator, reproducibility, and a
 > self-review. No outcome labels. Branch `main`; `.venv/bin/python3`.
 
-<!-- CRED_FINAL_REPORT: filled in Task 8 -->
+# ============== CREDIBILITY-PASS FINAL REPORT (read first) ==============
+
+**1. Per-task status (all DONE) + tests.** Preflight + Tasks 1-8 all DONE. Test count
+**221** vs **baseline 197** (+24; none weakened or deleted). One commit per task on
+`main`; nothing pushed. `hypothesis==6.170.14` added as a pinned test dependency.
+
+**2. Gates.** `make verify` = determinism PASS **and** the 8 CAP/BP60 CSV hashes match the
+recorded values (new regression guard). `make prereg-check` = PASS (UNFROZEN).
+`scripts/check.py` overclaim scan = clean. The four preflight files re-hash to their
+start-of-run values (variants 74487bd2…, parents 2957adf5…, config 6ca19c1f…, PREREG
+06b7be3f…); `git diff` of config.yaml and PREREG.md vs session start is empty.
+
+**3. Task 2 — exactness (max errors vs exhaustive enumeration, ViennaRNA 2.7.2).** bpp
+**5.3e-4**, ensemble free energy **5.5e-4 kcal/mol**, MFE energy **0.0** (and the MFE
+structure identical in every case), and D(ViennaRNA) vs D(exact ensemble) **8.9e-5**. The
+exploratory retention estimator matches enumeration to **4.1e-5**. A version/results guard
+test fails loudly if a different ViennaRNA shifts the recorded values.
+
+**4. Task 4 — statistical machinery (simulation; rule unchanged).** 95% bootstrap coverage
+= **0.96 / 0.95 / 0.90** (ensemble-stronger / weak-edge / equal-predictive; the 0.90 is at
+the true=0 boundary with ~10 variants). PREREG decision-rule type-I = **0.000** (identical
+scores) / **0.060** (independent noise) / **0.053** (equal signal) — conservative. A
+within-parent permutation test sits near nominal 0.05 (0.000 / 0.067 / 0.047).
+
+**5. Task 5 — ablation summary (top-5 overlap / knee shift vs baseline).** Tie-break and
+boundary window: no effect by construction (1.00 / 0 nt — they don't enter D or the
+frontier). z-score normalization: large (CAP knee +58, KAN +98 nt). Excluding deleted
+partners (vs lumping): large (CAP overlap 0.20 / knee +75; KAN overlap 0.20 / knee +159,
+knee flips to none). Temperature (25 C) and parameter set (Mathews1999) also material (see
+docs/ROBUSTNESS.md). So the deleted-partner and normalization choices move the
+recommendation materially.
+
+**6. Concerns for authors.** (a) The deleted-partner handling and the normalization choice
+materially change the shortlist/knee (docs/ABLATIONS.md); they should be fixed and recorded
+deliberately before freezing. (b) The kept Evaluation dry-run reaches the pre-existing
+`powerstudy_rule.load_real_coords`, which reads the full variants.csv incl. `status`
+(SYNTHETIC labels, never real Kd); unchanged. (c) The Dockerfile and GitHub Actions CI are
+UNTESTED here (no Docker/Actions locally). (d) `complexity.py` timings are wall-clock (not
+byte-reproducible); its numerical-stability numbers are deterministic across fresh
+processes. (e) Data-provenance: 9 BP60 variant rows have empty `notes`, so the verification
+note falls back to the `status` provenance field (not a Kd/outcome).
+
+**7. Next steps.** (i) Decide + record the deleted-partner and normalization choices in
+PREREG given the ablation sensitivity. (ii) Push to exercise CI/Docker (not pushed here).
+(iii) If the retention estimator is pursued, pre-register it separately — it is EXPLORATORY
+and ranks truncations very differently from both ensemble and MFE. (iv) Real-label
+evaluation stays gated until PREREG is frozen. Nothing here is described as validated;
+real-label evaluation has not been run.
+
+
 
 ## PREFLIGHT (credibility pass)
 - Branch `main`, clean tree. Baseline tests: **197**.
@@ -21,6 +70,23 @@
 - Added `hypothesis==6.170.14` as a pinned TEST dependency (requirements.txt +
   pyproject `[dev]`) for Task 2 property tests. Not a runtime dependency; the property
   tests also guard with `importorskip`, and CI installs requirements.txt so it is present.
+
+## Task 8 — self-review (DONE)
+- Gate hunt (git grep): the NEW credibility modules (exact_enum, complexity,
+  stats_validation, ablations, retention) read no variants.csv and no kd_value/
+  ratio_vs_parent/censored_no_binding; none reference any real-label entrypoint
+  (evaluate_real/load_benchmark/evaluate_parent/aggregate_paired/build_final_eval_report/
+  generate_eval_figures) from cli/app/examples. variants.csv is read only by the gated
+  evaluate.py, the usecols pair_information, the synthetic dryrun path, and validate_data.
+- Forbidden words (validated/proves/proven/prove/discovery/revolutionary): none in tracked
+  files (excl. PROGRESS/CONTEXT/PREREG); overclaim scan clean.
+- Re-hashed the four preflight files: all identical to start (variants/parents/config/
+  PREREG). `git diff 63cfc22 -- config.yaml PREREG.md` empty.
+- Determinism of new scripts (fresh process): exact_enum.measure, stats coverage/type_i
+  (seeded), ablations, retention comparison, and complexity.numerical_summary all
+  reproduce; complexity's wall-clock TIMINGS are inherently non-deterministic (noted).
+- make verify = determinism + key-hash regression PASS; make prereg-check PASS (UNFROZEN);
+  full suite **221** passed.
 
 ## Task 7 — reproducibility and engineering (DONE)
 - **Dockerfile** (python:3.13-slim; ViennaRNA 2.7.2 via requirements.txt; `pip install -e .`;
