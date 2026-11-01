@@ -9,7 +9,140 @@
 > synthetic-data mathematics/learning. Branch `main`; `.venv/bin/python3`. No UI. No real
 > affinity values / benchmark labels used for any selection, ranking, fitting, or power.
 
-<!-- BUILDOUT_FINAL_REPORT: filled in Phase E -->
+# ============== BUILD-OUT FINAL REPORT (read first) ==============
+
+> No real affinity value / benchmark label was used for any selection, screening, ranking,
+> fitting, tuning, or power calculation. Prediction outputs are "predicted shape change" /
+> "predicted melting midpoint"; learning/divergence/Tm/Bayes/Wasserstein outputs are
+> EXPLORATORY and run on SYNTHETIC labels or coordinates only.
+
+**1. Per-task status + tests.** All tasks DONE: Preflight, Inventory, A1-A5, B0, C1-C6,
+D1-D6, E. One git commit per task on `main`; nothing pushed. Test count **332** vs baseline
+**221** (+111; none weakened or deleted). Two deps pinned (openpyxl 3.1.5, scikit-learn
+1.9.1) across requirements/pyproject/lock.
+
+**2. Gates (all green).** `make verify` PASS (determinism + the 8 CAP/BP60 CSV hashes
+unchanged); `make prereg-check` PASS (UNFROZEN); `scripts/check.py` overclaim scan clean.
+The four frozen files re-hash to their preflight values (variants 74487bd2…, parents
+2957adf5…, config 6ca19c1f…, PREREG 06b7be3f…). Existing `run` output is byte-identical
+(the new `--consensus` and `--keep/--max-length/--trim-primers` flags are opt-in).
+
+**3. Mining regressions.** Route B (post-SELEX keyword) = **146 flagged rows / 82 papers /
+13 papers with >=3**, reproduced EXACTLY. Route A (substring) literal rule = **50 child
+sequences / 39 groups**; the `unambiguous_leaf` subset = **34** (headline) / 32 groups,
+**both-ends = 23** (both match the stated headline). Explicit parent-serial rows = 12.
+PARTIAL: the stated Route-A per-type (25 ssDNA / 6 ssRNA / 3 2'F) and per-cut (23/10/1)
+split could NOT be reproduced from the underspecified substring description; I shipped the
+literal rule + leaf tag and reported my composition honestly (ssDNA 17 / ssRNA 12 / 2'F 5;
+3'-only 7 / 5'-only 4). Nothing was tuned; no affinity value was used.
+
+**4. Counts by route.** Merged **162 leads** keyed on a stable `row_id` (serials are not
+unique): A-only **16**, AB **34**, B-only **112**; **50** have coordinates; **108** need
+paper reading (curator-flagged, no in-database substring parent).
+
+**5. Reconciliation (UTexas <-> AptaDB, aggregates only).** ut_sequences **1495**,
+aptadb_sequences **1258**, aptadb_pmids **467**, exact-sequence matches **94**, PMID matches
+**508**, length discrepancies **0**. Row-level detail stays in gitignored `data/private/`.
+
+**6. Top screened leads (coordinates-only; a high rank = more INFORMATION, not better
+binding).** Top 15 in docs/UT_LEADS.md. #1 = DOI 10.1021/jf801957h (parent_serial 10000654,
+ssDNA 61 nt, 4 variants, 4/6 differently-ordered pairs) — flagged **UNRELIABLE** by
+applicability, so shown but not recommended. #2 jmbi.1997.1275 (1/1), #3 nar/gki867 (ssRNA,
+OK), #4 ab.2007.09.007 (1/1). Most leads have 1-2 variants, so the ranking is driven by a
+handful of measured coordinates.
+
+**7. Projected power by #parents (SYNTHETIC, docs/UT_POWER_PROJECTION.md).** Clean signal
+(noise 0): 0.00 (k=2) -> 0.22 (k=6) -> **0.975 (k=8)** -> 1.00 (k>=12). Noisy signal
+(noise 1): stays <=0.052 and DECLINES as parents are added; noise 2 similar. Because the
+ensemble and MFE scores are nearly collinear on CAP/BP60 (r=0.931/0.992) and the PREREG
+rule requires EVERY parent to agree, adding CAP/BP60-like parents helps only with a clean
+per-parent signal; real power needs parents where the two scores genuinely DISAGREE.
+
+**8. Applicability flags (`aptrunc check`, docs/APPLICABILITY.md).** CAP **UNRELIABLE**
+(G-quadruplex), BP60 **UNRELIABLE** (G-quadruplex), KAN **CAUTION** (high entropy + high
+disagreement), thrombin consensus GGTTGGTGTGGTTGG **UNRELIABLE** (G4 + short + low
+complexity), a varied 40-mer control **OK**. The CAP/BP60 G4 flags are a genuine caveat:
+their `g4_status` is NOT_ASSESSED and the canonical model does not represent G4 folding.
+
+**9. Sample CAP plan (docs/plans/CAP/, frozen predictions.json).** Leading truncation keeps
+positions **10-26** (length 17, `GAGGTCAGATGACTTCA`), knee prominence 0.198; shortlist of 5
+with per-candidate applicability flags; parent applicability UNRELIABLE. Pre-registration
+record carries config_sha256 + seed and a "register before testing" note.
+
+**10. Predicted melting (Tm, docs/MELTING.md).** The full-length parents show a WEAK
+predicted transition over 10-90 C (amplitude 0.045/0.033/0.018, all < 0.05) so their
+predicted midpoint is n/a; the shorter leading truncations melt more sharply: CAP 43.4 C,
+BP60 35.4 C, KAN 34.0 C.
+
+**11. Consensus vs single-condition (docs/CONSENSUS.md + docs/VARIANCE_DECOMPOSITION.md).**
+The leading candidate AGREES between the 37 C single condition and the 25/30/37/42 C
+consensus for all three parents (CAP 10-26, BP60 39-60, KAN 81-98); shortlist overlap
+0.40 / 1.00 / 0.40 and Spearman 0.994 / 0.993 / 0.972. The two-way variance decomposition
+attributes **96-97%** of D's variance to real candidate differences, <0.5% to temperature,
+and **2-4% to the candidate x temperature interaction** — exactly the reshuffle that lowers
+CAP/KAN shortlist overlap below 1.
+
+**12. Bayesian coverage (SYNTHETIC, docs/BAYES_MODEL.md).** The hierarchical-model credible
+intervals are calibrated: theta_g coverage **50.3 / 80.1 / 90.3 / 94.8%** at nominal
+50/80/90/95%; mu coverage close but slightly low at high levels (87.0% at 90%) with only 8
+groups (most sensitive to the tau^2 prior).
+
+**13. Learning-curve conclusions (SYNTHETIC, docs/ML_DESIGN.md).** A monotone-constrained
+gradient-boosted model beats the unconstrained one most when data are scarce: held-out R2
+gain +0.065 at train size 20, shrinking to +0.007 at 320; both plateau as data grow. The
+monotone prior is regularization that pays off in this project's small-sample regime.
+
+**14. Concerns for the authors.**
+(a) **CAP and BP60 trip the G-quadruplex flag** — the canonical secondary-structure model
+may not capture their real fold, so their predicted shape change (and Tm) carry that
+caveat; prefer independent structure probing before relying on them.
+(b) **Power at n=2 is ~0**; a non-null real result needs more parents, or parents where the
+ensemble and MFE scores genuinely disagree (the screened UTexas leads point at these).
+(c) **Route-A per-type/per-cut split unreproduced** from the underspecified rule; the
+shipped literal + leaf rule matches the 34/both-ends-23 headline but a different composition
+(logged under A2). Decide the exact filter deliberately before any headline count.
+(d) **Pre-existing flaky test surfaced (not caused by this pass):**
+`test_exact_enum.py::test_small_sequences_match_enumeration_property` can fail (~0.3% of
+random short sequences, bpp error up to ~5e-3 vs its 2e-3 tolerance). Verified root cause:
+ViennaRNA's default `dangles=2` partition function is NOT an exact Boltzmann sum over
+discrete structures (at `dangles=0` the enumeration matches the pf to 3.7e-9). score.py /
+fold.py / exact_enum.py were never modified this pass; the test passed all 13 earlier
+full-suite runs. I did NOT change the test, its tolerance, or the pipeline's folding; I only
+cleared the untracked local `.hypothesis` cache. Recommend validating the pf cross-check at
+`dangles=0` or widening/annotating the tolerance with the dangles rationale.
+(e) The learning / divergence / Tm / Bayes / Wasserstein outputs are EXPLORATORY and run on
+SYNTHETIC labels or coordinates only; real-label work is deferred to the two draft addenda
+(PREREG_ADDENDUM_DRAFT.md, ML_PREREG_ADDENDUM_DRAFT.md) and is NOT part of the frozen PREREG.
+
+**15. Exact commands to reproduce.**
+```
+.venv/bin/aptrunc ut-ingest --aptadb data/private/aptadb   # label-blind clean CSV + schema
+.venv/bin/aptrunc ut-mine                                  # 162 leads
+.venv/bin/aptrunc ut-screen                                # docs/UT_LEADS.md + reconciliation
+.venv/bin/aptrunc igem-package                             # docs/IGEM_CURRENT_WORK.md + 4 figures
+.venv/bin/aptrunc check --all                              # docs/APPLICABILITY.md
+.venv/bin/aptrunc plan --all                               # docs/WETLAB_PROTOCOL.md + docs/plans/
+.venv/bin/aptrunc melting --all                            # docs/MELTING.md
+.venv/bin/python -m aptrunc.consensus                      # docs/CONSENSUS.md
+.venv/bin/aptrunc power-projection                         # docs/UT_POWER_PROJECTION.md
+.venv/bin/aptrunc ut-worksheet && .venv/bin/aptrunc ut-check-worksheet \
+    --worksheet data/staging/example_filled_worksheet.csv  # staging workflow
+.venv/bin/aptrunc divergence && .venv/bin/aptrunc variance --all   # D1, D2
+.venv/bin/aptrunc affinity-fold --all && .venv/bin/aptrunc bayes   # D3, D4
+.venv/bin/aptrunc ml-design && .venv/bin/aptrunc wasserstein       # D5, D6
+.venv/bin/aptrunc run --parent CAP --consensus --keep 46-50 --max-length 40   # C2/C3 flags
+.venv/bin/aptrunc batch --fasta examples/batch_example.fasta       # C6
+make verify && make prereg-check && .venv/bin/python scripts/check.py
+```
+
+**16. Next steps.** (i) Resolve the four concerns above (G4 handling for CAP/BP60, the
+exact-enum tolerance, the Route-A filter, the n=2 power) deliberately before freezing. (ii)
+Acquire more parents / disagreeing parents per the power projection, then freeze PREREG and
+run the gated real-label evaluation and the two draft addenda. (iii) Promote any staged
+parents via the manual worksheet workflow. Nothing in this pass touched the frozen inputs or
+read a real label.
+
+<!-- end BUILD-OUT FINAL REPORT -->
 
 ## PREFLIGHT (build-out)
 - Branch `main`; baseline tests **221**; UTexas workbook md5 OK (39e4838d14d7837be021f24daa87021d).
@@ -67,6 +200,22 @@
   filtering; no-constraint passthrough; empty-result SystemExit; CLI opt-in (default has no
   constraints key, `--max-length` shrinks the set). Full suite 314 + 8 = **322**; overclaim
   clean; `make verify` PASS.
+
+## E — self-review (DONE)
+- Frozen-file re-hash: variants/parents/config/PREREG all UNCHANGED vs preflight
+  (74487bd2…, 2957adf5…, 6ca19c1f…, 06b7be3f…). `make prereg-check` PASS (UNFROZEN);
+  `make verify` PASS (determinism + 8 CAP/BP60 CSV hashes unchanged + full suite);
+  `scripts/check.py` overclaim scan clean.
+- Label-leak gate hunt: nothing tracked under data/private, data/ut/raw, data/ut/sealed;
+  the clean + leads CSVs carry only `has_numeric_kd` (existence) + `censoring`, never a
+  value; sealed-affinity loading and every evaluation path (preregeval, final_report,
+  figures_eval) are gated behind `is_prereg_frozen`; none of the new D-series modules read
+  sealed/raw/private. Forbidden-word scan: deliverables clean; the only hits are
+  meta-references inside PROGRESS.md (an internal log), not claims.
+- Re-ran `aptrunc igem-package`: igem_data.json + the data JSONs are byte-identical; only
+  the 4 SVGs differed by matplotlib's embedded timestamp/glyph-IDs (reverted).
+- Final test count **332** (collected + passed) vs baseline **221** (+111; none weakened or
+  deleted). FINAL REPORT written at the top of this file.
 
 ## D6 — Wasserstein 'stretch' lens (EXPLORATORY) (DONE)
 - `src/aptrunc/wasserstein.py` + `aptrunc wasserstein` + `docs/WASSERSTEIN.md`. An
