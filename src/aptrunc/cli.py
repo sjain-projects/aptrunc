@@ -275,6 +275,27 @@ def main(argv=None):
     dr.add_argument("--config", default="config.yaml")
     dr.add_argument("--data-dir", default="data")
 
+    dg = sub.add_parser(
+        "disagree", help="ensemble-vs-MFE disagreement diagnostic (no labels)"
+    )
+    dg.add_argument("--parent", help="parent_id in data/parents.csv (e.g. CAP, BP60)")
+    dg.add_argument("--parent-csv", help="CSV with columns id, kind, sequence")
+    dg.add_argument("--sequence", help="raw sequence (use with --kind and --name)")
+    dg.add_argument("--kind", choices=["DNA", "RNA"], help="alphabet for --sequence")
+    dg.add_argument("--name", default="custom", help="display name for --sequence")
+    dg.add_argument("--min-length", type=int, help="override candidates.min_length")
+    dg.add_argument("--seed", type=int, help="override seed")
+    dg.add_argument("--config", default="config.yaml")
+    dg.add_argument("--data-dir", default="data")
+    dg.add_argument("--diagnostics", default="configs/diagnostics.yaml")
+    dg.add_argument("--out", default="results")
+    dg.add_argument(
+        "--all",
+        action="store_true",
+        help="run CAP, BP60, KAN + both toys and (re)write docs/DISAGREEMENT.md",
+    )
+    dg.add_argument("--quiet", action="store_true", help="suppress the progress bar")
+
     args = ap.parse_args(argv)
     if args.cmd == "validate-data":
         from . import validate_data
@@ -321,6 +342,30 @@ def main(argv=None):
             path = outdir / "report.html"
             path.write_text(html_text)
             print(str(path))
+        return
+    if args.cmd == "disagree":
+        from . import disagree as disagree_mod
+        from . import diagnostics as diag_mod
+
+        cfg = load_config(args.config)
+        if args.min_length is not None:
+            cfg.candidates.min_length = args.min_length
+        if args.seed is not None:
+            cfg.seed = args.seed
+        diag = diag_mod.load_diagnostics(args.diagnostics)
+        if args.all:
+            out_doc = disagree_mod.generate_report(
+                args.config, args.data_dir, args.diagnostics, out_root=args.out
+            )
+            print(json.dumps({"wrote": out_doc}, indent=2))
+            return
+        for seq, name, pid, kind in _resolve_inputs(args, cfg):
+            cfg.folding.kind_default = kind
+            summary = disagree_mod.run_disagree(
+                seq, name, pid, cfg, args.config, Path(args.out) / pid, diag,
+                progress=not args.quiet,
+            )
+            print(json.dumps(summary, indent=2))
         return
     if args.cmd == "run":
         cfg = load_config(args.config)

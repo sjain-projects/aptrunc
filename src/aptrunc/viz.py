@@ -380,6 +380,38 @@ def kan_uncertainty_fig(pf, parent_name):
     return fig
 
 
+def disagreement_scatter_fig(
+    d_ensemble, d_mfe, length_reduction, parent_name, n=None, headline=None
+):
+    """Scatter of ensemble vs MFE predicted disruption, one point per candidate,
+    colored by length reduction. The dashed line is equal scores (no disagreement).
+    Used by the Task-1 disagreement diagnostic."""
+    de = np.asarray(d_ensemble, dtype=float)
+    dm = np.asarray(d_mfe, dtype=float)
+    lr = np.asarray(length_reduction, dtype=float)
+    fig, ax = plt.subplots(figsize=(6, 5))
+    if de.size:
+        lo = float(min(de.min(), dm.min()))
+        hi = float(max(de.max(), dm.max()))
+    else:
+        lo, hi = 0.0, 1.0
+    if hi <= lo:
+        hi = lo + 1e-6
+    ax.plot([lo, hi], [lo, hi], "--", color="gray", lw=1, label="equal scores")
+    sc = ax.scatter(de, dm, c=lr, cmap="viridis", s=14, zorder=2)
+    fig.colorbar(sc, ax=ax, label="length reduction (fraction)")
+    ax.set_xlabel("ensemble predicted disruption", fontsize=12)
+    ax.set_ylabel("MFE predicted disruption", fontsize=12)
+    tag = f"  (n={n})" if n is not None else ""
+    title = f"{parent_name}{tag} — ensemble vs MFE predicted disruption"
+    if headline is not None:
+        title += f"\nheadline disagreement = {headline:.3f} (label-free)"
+    ax.set_title(title, fontsize=11)
+    ax.legend(loc="best", fontsize=8)
+    fig.tight_layout()
+    return fig
+
+
 def fig_to_base64(fig) -> str:
     """PNG base64 (for embedding in self-contained HTML). Closes the figure."""
     buf = io.BytesIO()

@@ -39,6 +39,28 @@
   only parent_id/name/kind/length/sequence (+ primer boundaries) and variant
   start/end coordinates.
 
+## Task 1 — disagreement diagnostic (DONE)
+- `aptrunc disagree` (--parent | --parent-csv | --sequence+--kind; --out; --all). New
+  `src/aptrunc/disagree.py` (headline score defined ONCE) + `diagnostics.py` (loads the
+  new `configs/diagnostics.yaml`). Reuses `pipeline.score_all_candidates` +
+  `analyze_method`; no scoring reimplemented. Figure = `viz.disagreement_scatter_fig`.
+- Headline (detail #1) = fraction of candidate PAIRS ordered differently by ensemble vs
+  MFE disruption; a tie in either score = 0.5 for that pair. Exact over all pairs
+  (row-loop, O(n) memory); seeded pair sampling only when #candidates > 20000 (none of
+  the five inputs hit this, so all exact).
+- Writes per parent: disagreement.json (headline, Spearman+Kendall, top-5/10/20 overlap,
+  Pareto-frontier Jaccard, knee-or-"no knee" per method, disclaimer),
+  disagreement_candidates.csv, disagreement_scatter.png, manifest.json.
+- docs/DISAGREEMENT.md table + plain-language reading (real numbers): CAP 0.210
+  (Spearman 0.78), BP60 0.219 (0.72), KAN 0.452 (0.12), toy DNA 0.318, toy RNA 0.303.
+  Reading is data-driven: across ALL candidates the two scores are positively correlated
+  but not identical; the ~0 power is a COORDINATE-level fact (Task 2), not all-candidate.
+- Ran on all five inputs (CAP, BP60, KAN, both toys) via `--all`.
+- Tests (tests/test_disagree.py = 8): identical->0, reversed->1, tie=0.5, exact-vs-
+  bruteforce with ties, pair-sampling reproducible + close to exact, top-k/Jaccard,
+  determinism on toy, CLI writes outputs with no outcome columns. Full suite **164**
+  (156 baseline + 8).
+
 ## Task 0 — set up in this folder (DONE)
 - Created `.venv` (python3.13), `pip install -r requirements.txt` + `pip install -e .`;
   added `.venv/` to .gitignore.

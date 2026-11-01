@@ -1,0 +1,19 @@
+# Diagnostics-only settings for the LABEL-FREE tools added in the continuation run
+# (disagreement diagnostic, candidate-parent screening, robustness).
+#
+# These are intentionally SEPARATE from config.yaml: config.yaml is part of the
+# PREREG freeze (its sha256 is recorded on freeze), so new knobs must live here.
+# Nothing in this file touches outcome labels / Kd values.
+
+# Seed for reproducible candidate-PAIR sampling (matches config.yaml's seed).
+seed: 20261031
+
+# If a parent enumerates more than this many candidates, the headline disagreement
+# score is ESTIMATED from a random sample of candidate PAIRS (seeded) instead of
+# all pairs, and the sample size is stated in the output. The real benchmark
+# parents are far below this threshold, so they are always computed exactly.
+pair_sample_threshold: 20000
+pair_sample_size: 2000000
+
+# Top-k overlap sizes reported by `aptrunc disagree` (fixed by design).
+top_k: [5, 10, 20]
