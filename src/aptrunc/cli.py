@@ -355,6 +355,19 @@ def main(argv=None):
     ig.add_argument("--doc", default="docs/IGEM_CURRENT_WORK.md")
     ig.add_argument("--quiet", action="store_true", help="suppress the progress bar")
 
+    ml = sub.add_parser(
+        "melting",
+        help="predicted melting midpoint (Tm) from a folding temperature sweep (no labels)",
+    )
+    ml.add_argument("--parent", help="parent_id in data/parents.csv (e.g. CAP, BP60)")
+    ml.add_argument("--sequence", help="raw sequence (use with --kind)")
+    ml.add_argument("--kind", choices=["DNA", "RNA"], help="alphabet for --sequence")
+    ml.add_argument("--name", default="query", help="display name for --sequence")
+    ml.add_argument("--all", action="store_true",
+                    help="run CAP, BP60, KAN and (re)write docs/MELTING.md")
+    ml.add_argument("--config", default="config.yaml")
+    ml.add_argument("--data-dir", default="data")
+
     ck = sub.add_parser(
         "check",
         help="applicability check: flag sequences where the folding model may not apply",
@@ -404,6 +417,29 @@ def main(argv=None):
             diagnostics_path=args.diagnostics, progress=not args.quiet,
         )
         print(f"wrote {args.doc} and figures to {args.out}")
+        return
+    if args.cmd == "melting":
+        from . import melting
+
+        if args.all:
+            path = melting.generate_report(args.config, args.data_dir)
+            print(f"wrote {path}")
+            return
+        cfg = load_config(args.config)
+        if args.parent:
+            row = load_parent_row(args.parent, args.data_dir)
+            seq = row["sequence"].strip().upper()
+            kind = row.get("kind", "DNA").strip().upper()
+            name = row["parent_id"]
+            cfg.folding.kind_default = kind
+            res = melting.analyze_parent_and_leading(seq, kind, cfg)
+            print(json.dumps({"name": name, **res}, indent=2))
+        elif args.sequence:
+            kind = (args.kind or "DNA").upper()
+            res = melting.analyze(args.sequence.strip().upper(), kind)
+            print(json.dumps({"name": args.name, **res}, indent=2))
+        else:
+            raise SystemExit("provide --parent, --sequence, or --all")
         return
     if args.cmd == "check":
         from . import applicability

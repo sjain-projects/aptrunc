@@ -40,6 +40,26 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## C4 — predicted melting midpoint (Tm) (DONE)
+- `src/aptrunc/melting.py` + `aptrunc melting` (`--parent` / `--sequence` / `--all`). Folds
+  a sequence across a 10-90 C sweep (reusing the `fold` seam, cached per temperature) and
+  tracks foldedness theta(T) = 1 - mean(P_unpaired) = expected fraction of paired
+  nucleotides. The **predicted melting midpoint** is where theta crosses halfway between
+  its low- and high-temperature plateaus (linear interpolation). Context only; not a
+  ranking signal and not a measured Tm.
+- **Tm behavior (for the final report):** the full-length parents show a WEAK predicted
+  transition over 10-90 C (amplitude 0.045 CAP / 0.033 BP60 / 0.018 KAN, all below the 0.05
+  threshold), so their predicted midpoint is reported as **n/a** (ill-defined) — an honest
+  result: foldedness stays ~0.46-0.53 across the sweep. The shorter leading truncations
+  melt more sharply and DO get a midpoint: CAP 10-26 → 43.4 C, BP60 39-60 → 35.4 C,
+  KAN 81-98 → 34.0 C. Tm shift vs parent is n/a because the parent midpoints are n/a.
+- `docs/MELTING.md` + `docs/melting_curves.png` (curves with the predicted midpoint marked).
+  Carries the folding disclaimer and repeats the CAP/BP60 G-quadruplex caveat.
+- Tests (tests/test_melting.py = 6): midpoint interpolation on a synthetic linear melt
+  (Tm = 50 C); flat curve → n/a; foldedness + curve in [0,1] and ascending temps; analyze
+  keys; CLI `melting --sequence`; committed doc has disclaimer + parents + no overclaim.
+  Full suite 260 + 6 = **266**; overclaim clean.
+
 ## C3 — consensus across folding temperatures (DONE)
 - `src/aptrunc/consensus.py` re-scores the SAME terminal candidates at 25/30/37/42 C and
   ranks them by a **consensus** (mean rank across temperatures), then reports how much the
