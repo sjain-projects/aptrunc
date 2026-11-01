@@ -22,6 +22,29 @@
   pyproject `[dev]`) for Task 2 property tests. Not a runtime dependency; the property
   tests also guard with `importorskip`, and CI installs requirements.txt so it is present.
 
+## Task 7 — reproducibility and engineering (DONE)
+- **Dockerfile** (python:3.13-slim; ViennaRNA 2.7.2 via requirements.txt; `pip install -e .`;
+  CMD `make check PY=python`). UNTESTED locally (no Docker here); a build recipe only, like CI.
+- **requirements-lock.txt**: full transitive `pip freeze` (51 pins) alongside the direct
+  requirements.txt.
+- **docs/REPRODUCE.md**: the exact command for every doc (DISAGREEMENT / PAIR_INFORMATION /
+  PARENT_SELECTION / ROBUSTNESS / EXACTNESS / COMPLEXITY / STATS_VALIDATION / ABLATIONS +
+  MATH S9 retention) plus env setup, make verify/prereg-check/check, and the version guard.
+- **make verify now regenerates + checks the 8 CAP/BP60 CSV sha256 against recorded values**
+  (regression guard), in addition to the two-run determinism check.
+- Docstrings added to all 28 remaining public functions (manifest/plots/viz + the new
+  diagnostic/validation modules); a scan confirms 0 public functions left undocumented.
+- docs/ARCHITECTURE.md updated with a "Label-free diagnostic, screening, and credibility
+  modules" section.
+- **Data-provenance test** (tests/test_data_provenance.py = 3): every parents.csv (4) and
+  variants.csv (28) row has a DOI (`10.xxxx/...`) and a verification note; the loader reads
+  only provenance columns via a usecols allow-list EXCLUDING kd_value/kd_sd/ratio_vs_parent/
+  censored_no_binding (a guard test asserts this).
+- Decision: 9 BP60 variant rows have empty `notes` but are DOI'd + peer-reviewed; since data
+  is immutable (sha must not change), the verification note falls back to the `status`
+  provenance field (verified/...), which is not a Kd/outcome value. Logged.
+- Full suite **221**.
+
 ## Task 6 — exploratory second estimator: core-structure retention (DONE; NOT in PREREG)
 - `src/aptrunc/retention.py`: retention = Z_constrained / Z_unconstrained via ViennaRNA
   hard constraints (`hc_add_bp` ENFORCE) on the parent's retained MFE pairs =

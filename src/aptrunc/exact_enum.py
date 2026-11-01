@@ -34,6 +34,7 @@ def _canonical(a: str, b: str, kind: str) -> bool:
 
 
 def kT_kcal(temperature: float = 37.0) -> float:
+    """Thermal energy RT in kcal/mol at the given temperature (ViennaRNA GASCONST)."""
     return (temperature + K0) * GASCONST_KCAL
 
 
@@ -63,6 +64,7 @@ def enumerate_structures(seq: str, kind: str, turn: int = 3):
 
 
 def to_dotbracket(pairs, n: int) -> str:
+    """Dot-bracket string of length n for a set of nested 0-based (i, j) pairs."""
     db = ["."] * n
     for i, j in pairs:
         db[i] = "("
@@ -185,6 +187,7 @@ REPORT_D_CASES = [
 
 
 def measure(seqs=None) -> dict:
+    """Run the enumeration battery and return max bpp/G/MFE/D errors + the per-seq rows."""
     seqs = seqs or REPORT_SEQS
     rows = [compare_to_vienna(s, k) for s, k in seqs]
     bpp = max(r["bpp_max_err"] for r in rows)
@@ -201,6 +204,7 @@ def measure(seqs=None) -> dict:
 
 
 def generate_report(out_doc: str = "docs/EXACTNESS.md") -> str:
+    """Write docs/EXACTNESS.md with the enumeration-vs-ViennaRNA error tables."""
     from pathlib import Path
 
     m = measure()

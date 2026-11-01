@@ -88,6 +88,8 @@ def permutation_pvalue(parents, B=300, seed=0) -> float:
 
 def coverage(scenario, R=150, n_parents=2, k=10, n_succ=5, n_resamples=1000,
              seed=20261031) -> dict:
+    """Monte-Carlo 95%-interval coverage for a scenario: fraction of simulations whose
+    variant-level bootstrap CI covers the true pooled concordance difference."""
     be, bm, sg, rho = scenario["betaE"], scenario["betaM"], scenario["sigma"], scenario["rho"]
     ident = scenario.get("identical_mfe", False)
     true = 0.0 if ident else true_pooled_diff(be, bm, sg, rho)
@@ -111,6 +113,8 @@ def coverage(scenario, R=150, n_parents=2, k=10, n_succ=5, n_resamples=1000,
 
 def type_i(scenario, R=150, n_parents=2, k=10, n_succ=5, n_resamples=1000, B=300,
            seed=20261031) -> dict:
+    """Type-I error under a null scenario: fraction of simulations where the PREREG rule
+    declares a (false) non-null, and the same for the permutation test."""
     be, bm, sg, rho = scenario["betaE"], scenario["betaM"], scenario["sigma"], scenario["rho"]
     ident = scenario.get("identical_mfe", False)
     rng = np.random.default_rng(seed)
@@ -144,6 +148,7 @@ NULL_SCENARIOS = [
 
 
 def generate_report(out_doc="docs/STATS_VALIDATION.md", R=150, n_resamples=1000, B=300):
+    """Write docs/STATS_VALIDATION.md with the coverage and type-I tables."""
     cov = [coverage(s, R=R, n_resamples=n_resamples) for s in COVERAGE_SCENARIOS]
     ti = [type_i(s, R=R, n_resamples=n_resamples, B=B) for s in NULL_SCENARIOS]
 

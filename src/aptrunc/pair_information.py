@@ -219,6 +219,7 @@ def generate_report(
     out_doc: str = "docs/PAIR_INFORMATION.md",
     parents=("CAP", "BP60"),
 ) -> str:
+    """Write docs/PAIR_INFORMATION.md with the coordinates-only pair-information bound."""
     cfg = load_config(cfg_path)
     results = [analyze_parent(p, cfg, data_dir) for p in parents]
 

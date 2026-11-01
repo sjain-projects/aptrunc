@@ -23,6 +23,7 @@ LEADING_COLOR = "#e7298a"
 
 
 def method_color(method: str) -> str:
+    """Colorblind-safe color for a method ('ensemble' green, else MFE orange)."""
     return ENSEMBLE_COLOR if method == "ensemble" else MFE_COLOR
 
 
@@ -37,6 +38,9 @@ def frontier_fig(
     parent_name,
     n=None,
 ):
+    """Pareto-frontier scatter: gray candidates, highlighted frontier, a star at the
+    leader (knee or labeled fallback) and the utopia marker; title shows the knee
+    prominence. Returns a matplotlib Figure."""
     L = np.asarray(L_scaled)
     D = np.asarray(D_norm)
     fig, ax = plt.subplots(figsize=(6, 5))
@@ -80,6 +84,7 @@ def frontier_fig(
 
 
 def per_position_fig(positions_1based, tvd_i, parent_name, cand_label, method):
+    """Bar chart of per-position predicted disruption (TVD) for one candidate."""
     fig, ax = plt.subplots(figsize=(9, 3))
     ax.bar(
         np.asarray(positions_1based),
@@ -316,6 +321,7 @@ def dotbracket_arcs_fig(folds, labels, parent_name):
 
 
 def score_dist_fig(cand, parent_name):
+    """Histogram of predicted disruption D over all candidates (ensemble vs MFE)."""
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.hist(
         cand["D_ensemble"], bins=30, alpha=0.6, color=ENSEMBLE_COLOR, label="ensemble"
@@ -330,6 +336,7 @@ def score_dist_fig(cand, parent_name):
 
 
 def tier_map_fig(L_scaled, D_norm, tier, parent_name, method):
+    """Scatter of candidates colored by non-dominated tier (0 = Pareto frontier)."""
     fig, ax = plt.subplots(figsize=(6, 5))
     sc = ax.scatter(L_scaled, D_norm, c=tier, cmap="plasma", s=12)
     ax.set_xlabel("length reduction (scaled)", fontsize=12)

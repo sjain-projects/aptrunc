@@ -31,6 +31,8 @@ def _rand_seq(n: int, kind: str = "DNA") -> str:
 
 
 def measure_runtime_vs_length(lengths=(20, 30, 40, 50, 60, 70, 80), cfg_path="config.yaml"):
+    """Time score_all_candidates on random sequences; return rows + log-log exponents
+    (time vs length, time vs candidate count)."""
     cfg = load_config(cfg_path)
     rows = []
     for n in lengths:
@@ -53,6 +55,7 @@ def measure_runtime_vs_length(lengths=(20, 30, 40, 50, 60, 70, 80), cfg_path="co
 
 
 def measure_cache_workers(n: int = 80, cfg_path="config.yaml") -> dict:
+    """Time serial vs 4-worker folding and cold vs warm on-disk cache at length n."""
     cfg = load_config(cfg_path)
     seq = _rand_seq(n)
 
@@ -81,6 +84,7 @@ def measure_cache_workers(n: int = 80, cfg_path="config.yaml") -> dict:
 
 
 def profile_hotspots(n: int = 70, top: int = 10, cfg_path="config.yaml") -> str:
+    """cProfile score_all_candidates at length n; return the top cumulative-time lines."""
     cfg = load_config(cfg_path)
     seq = _rand_seq(n)
     clear_cache()
@@ -94,6 +98,8 @@ def profile_hotspots(n: int = 70, top: int = 10, cfg_path="config.yaml") -> str:
 
 
 def numerical_summary(cfg_path="config.yaml") -> dict:
+    """Numerical-stability checks: long-sequence pf finiteness, float32-vs-float64 D
+    delta, and normalization-tie handling."""
     # long-sequence partition function: must stay finite (exp_params_rescale)
     seq300 = _rand_seq(300)
     fr = fold(seq300, "DNA")
@@ -130,6 +136,8 @@ def numerical_summary(cfg_path="config.yaml") -> dict:
 
 
 def generate_report(out_doc: str = "docs/COMPLEXITY.md") -> str:
+    """Write docs/COMPLEXITY.md with runtime fits, cache/worker speedups, numerical
+    stability, and the profiler hotspots."""
     rows, exp_n, exp_c = measure_runtime_vs_length()
     cw = measure_cache_workers()
     num = numerical_summary()

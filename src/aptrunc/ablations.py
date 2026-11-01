@@ -72,6 +72,7 @@ def _exclude_deleted_cand(cfg, seq, pf, cand):
 
 
 def ablate_parent(pid, cfg=None, data_dir="data", robustness_json="docs/robustness.json"):
+    """Run the design-choice ablations for a benchmark parent (loads its sequence)."""
     cfg = cfg or load_config("config.yaml")
     seq, name, kind = load_parent_seq(pid, data_dir)
     return ablate_sequence(seq, name, kind, cfg, pid=pid, robustness_json=robustness_json)
@@ -79,6 +80,9 @@ def ablate_parent(pid, cfg=None, data_dir="data", robustness_json="docs/robustne
 
 def ablate_sequence(seq, name, kind, cfg, pid=None,
                     robustness_json="docs/robustness.json"):
+    """Top-5 shortlist overlap and knee shift vs baseline for each design choice
+    (normalization, tie-break, deleted-partner handling, boundary window) plus the
+    temperature/parameter-set rows read from robustness.json. Returns a result dict."""
     cfg.folding.kind_default = kind
     pf, cand = pipeline.score_all_candidates(cfg, seq)
 
@@ -129,6 +133,7 @@ def ablate_sequence(seq, name, kind, cfg, pid=None,
 
 
 def generate_report(out_doc="docs/ABLATIONS.md", data_dir="data"):
+    """Write docs/ABLATIONS.md with the per-parent design-choice ablation tables."""
     cfg0 = load_config("config.yaml")
     results = []
     for pid in PARENTS:

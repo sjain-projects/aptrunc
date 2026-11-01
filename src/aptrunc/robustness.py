@@ -50,6 +50,7 @@ def available_dna_param_sets() -> dict:
 
 
 def salt_supported() -> bool:
+    """True if the installed ViennaRNA model-details object exposes a salt attribute."""
     try:
         return hasattr(RNA.md(), "salt")
     except Exception:
@@ -170,6 +171,7 @@ def analyze_sequence(seq, name, kind, cfg, diag) -> dict:
 
 
 def analyze_parent(pid, cfg=None, diag=None, data_dir="data") -> dict:
+    """Robustness grid for a benchmark parent (loads its label-free sequence)."""
     cfg = cfg or load_config("config.yaml")
     diag = diag or load_diagnostics()
     seq, name, kind = load_parent_seq(pid, data_dir)
@@ -180,6 +182,7 @@ def analyze_parent(pid, cfg=None, diag=None, data_dir="data") -> dict:
 
 def run_all(cfg_path="config.yaml", diagnostics_path="configs/diagnostics.yaml",
             data_dir="data", parents=PARENTS) -> dict:
+    """Run the robustness grid for all parents; returns the full result bundle."""
     cfg = load_config(cfg_path)
     diag = load_diagnostics(diagnostics_path)
     results = {}
@@ -196,6 +199,7 @@ def generate_report(
     out_doc: str = "docs/ROBUSTNESS.md",
     out_json: str = "docs/robustness.json",
 ) -> str:
+    """Write docs/ROBUSTNESS.md + docs/robustness.json with the full robustness grid."""
     bundle = run_all(cfg_path, diagnostics_path, data_dir)
     Path(out_json).parent.mkdir(parents=True, exist_ok=True)
     Path(out_json).write_text(json.dumps(bundle, indent=2))

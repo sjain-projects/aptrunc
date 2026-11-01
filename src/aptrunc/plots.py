@@ -23,6 +23,7 @@ def frontier_plot(
     parent_name,
     n=None,
 ):
+    """Render the Pareto frontier to a PNG file (via viz.frontier_fig, Agg)."""
     fig = viz.frontier_fig(
         L_scaled,
         D_norm,
@@ -39,6 +40,7 @@ def frontier_plot(
 
 
 def per_position_plot(path, positions_1based, tvd_i, parent_name, cand_label, method):
+    """Render the per-position disruption trace to a PNG file (via viz, Agg)."""
     fig = viz.per_position_fig(positions_1based, tvd_i, parent_name, cand_label, method)
     fig.savefig(path, dpi=120)
     plt.close(fig)
