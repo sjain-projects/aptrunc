@@ -16,17 +16,21 @@ scoring** — an ablation of the same pipeline.
 ## 60-second quickstart
 
 ```bash
-# from samvar_isef/ , using the workspace venv
-<venv>/bin/python3 -m pip install -e .
+# from this folder (samvar_isef/): create the project-local venv once
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -e .
 
-aptrunc validate-data                      # check the bundled benchmark data
-aptrunc run    --parent CAP --out results  # score + rank truncations (no labels)
-aptrunc report --parent CAP --out results  # self-contained HTML report
-aptrunc figures --all --out figures        # poster figures (PNG + SVG)
+# then use the venv's aptrunc command
+.venv/bin/aptrunc validate-data                      # check the bundled benchmark data
+.venv/bin/aptrunc run    --parent CAP --out results  # score + rank truncations (no labels)
+.venv/bin/aptrunc report --parent CAP --out results  # self-contained HTML report
+.venv/bin/aptrunc figures --all --out figures        # poster figures (PNG + SVG)
 ```
 
-> In this workspace, `python` is aliased to Homebrew's Python 3.9, which does NOT
-> see the venv. Use the venv's `python3` (or the installed `aptrunc` command).
+> Your system `python3` may be a different version than the pinned deps expect.
+> Use the project-local `.venv` created above (or the `.venv/bin/aptrunc` command).
+> `make test`, `make verify`, `make check` and `make prereg-check` all use `.venv`.
 
 ## How to run the UI
 

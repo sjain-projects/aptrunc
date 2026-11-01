@@ -3,6 +3,53 @@
 > Running log kept by the build agent. Newest status at the top; milestone
 > detail below in order. Uses the venv's `python3` throughout. Branch: `kiro-build`.
 
+<!-- ============================================================================ -->
+<!-- CONTINUATION RUN (Nov 1, 2026): label-free disagreement / screening tools.   -->
+<!-- Newest-at-top. The FINAL REPORT for this run is filled at the very end.       -->
+<!-- ============================================================================ -->
+
+# ============ CONTINUATION RUN: label-free disagreement tools (read me first) ============
+
+> This run adds label-free diagnostics (ensemble-vs-MFE disagreement), a
+> candidate-parent screening tool, an interactive UI, robustness checks, an RNA/CI
+> pass, and examples. Nothing here reads real Kd / outcome labels. Branch: `main`.
+> Uses the project-local `.venv/bin/python3`.
+
+<!-- FINAL_REPORT_PLACEHOLDER: filled in Task 8 -->
+
+## PREFLIGHT (this run)
+- Branch `main`; working tree clean at start; remote `mine` = github.com/jismv/aptrunc (never pushed).
+- Baseline test count: **156 passed** (`.venv/bin/python -m pytest -q`).
+- data/variants.csv sha256 = `74487bd2addab79fba8305a1eb58c2a84e8d757b33893d4b4cc151dca58a9f4c`
+- data/parents.csv  sha256 = `2957adf565f60fe8d58217d77f0731343672ccfdfba0eb3c90dd117307afc8c6`
+- config.yaml sha256 = `6ca19c1fd36c37824b52b19bb5c1c0d391639b9a8f4f5f232829476815777524` (must stay unchanged)
+- (All four re-checked at the end in Task 8.)
+
+## Decisions (this run; newest at top)
+- **Headline disagreement score (fixed once, detail #1):** fraction of candidate
+  PAIRS whose ordering by ensemble disruption differs from ordering by MFE
+  disruption; an exact tie in EITHER score for a pair counts as 0.5 for that pair.
+  0 = identical ranking, 1 = fully reversed. Defined in one code function and in the
+  docs; not changed after seeing numbers.
+- **Python base:** `.venv` built with python3.13 (3.13.3) to match the frozen pins
+  (ViennaRNA 2.7.2, numpy 2.3.5, ...). System `python3` is 3.14 and is not used.
+  Conservative: matches the environment the deps were frozen against.
+- **Parent Kd columns:** HARD LIMIT 1 forbids variants.csv Kd/ratio/status. Being
+  conservative I also avoid parents.csv `kd_value`/`kd_sd`: the label-free tools read
+  only parent_id/name/kind/length/sequence (+ primer boundaries) and variant
+  start/end coordinates.
+
+## Task 0 — set up in this folder (DONE)
+- Created `.venv` (python3.13), `pip install -r requirements.txt` + `pip install -e .`;
+  added `.venv/` to .gitignore.
+- Fixed old-workspace paths: Makefile `PY` now resolves `.venv/bin/python3` relative
+  to the Makefile dir (so `make -C <dir>` works); run_demo.sh `VENV="$HERE/.venv"`.
+  The only in-folder old-path references were Makefile + run_demo.sh.
+- README quickstart updated to the local `.venv`; stale "Homebrew Python 3.9" note replaced.
+- `make prereg-check` PASS (UNFROZEN, as expected). `make verify` determinism PASS +
+  full suite **156 passed**. `run_demo.sh` launches Streamlit from this folder
+  (prints http://localhost:8501).
+
 # ================== FINAL REPORT: PREREG v2 run (read first) ==================
 
 1. PER-TASK STATUS (all DONE): T1 reconcile config+PREREG; T2 eval rules; T3

@@ -4,7 +4,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-VENV="/Users/jigur/gitclone_kiro/agentic-workshop/venv"
+VENV="$HERE/.venv"
 PY="$VENV/bin/python3"
 
 if [ ! -x "$PY" ]; then

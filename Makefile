@@ -1,5 +1,7 @@
-# aptrunc convenience targets. Always uses the workspace venv python3.
-PY := /Users/jigur/gitclone_kiro/agentic-workshop/venv/bin/python3
+# aptrunc convenience targets. Uses the project-local .venv in this folder
+# (resolved relative to this Makefile, so `make -C <dir>` works too).
+MAKEFILE_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+PY := $(MAKEFILE_DIR).venv/bin/python3
 export MPLBACKEND := Agg
 
 .PHONY: test verify check figures prereg-check
