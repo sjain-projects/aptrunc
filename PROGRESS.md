@@ -39,6 +39,19 @@
   only parent_id/name/kind/length/sequence (+ primer boundaries) and variant
   start/end coordinates.
 
+## Task 7 — examples (DONE)
+- examples/quickstart.py: a commented Python-API walkthrough on the toy that mirrors the
+  CLI (score_all_candidates -> analyze_method/build_shortlist -> headline disagreement ->
+  screen.screen_one/rank_results). Runs from anywhere (ROOT-relative paths), no labels,
+  writes no files.
+- examples/walkthrough.md: exact commands for setup, run, disagree (+ --all), screen,
+  pair_information, robustness, the Python API, and the UI (`./run_demo.sh`), with the
+  label-free disclaimer.
+- **quickstart.ipynb SKIPPED + logged:** nbformat/jupyter are not installed (not in
+  requirements); the notebook was not added and nothing was auto-installed.
+- Tests (tests/test_examples.py = 2): quickstart.py runs end-to-end (exit 0, expected
+  output) and walkthrough.md lists the core commands + the disclaimer. Full suite **197**.
+
 ## Task 6 — RNA path and CI (DONE)
 - tests/test_rna_path.py (7): an RNA sequence folds under **RNA_Turner2004**; DNA and RNA
   never share a param set (and keep their `kind`); the pipeline, `disagree`, and `screen`
