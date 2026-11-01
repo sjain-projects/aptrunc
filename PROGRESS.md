@@ -3,6 +3,39 @@
 > Running log kept by the build agent. Newest status at the top; milestone
 > detail below in order. Uses the venv's `python3` throughout. Branch: `kiro-build`.
 
+# ======== CREDIBILITY PASS (Nov 1, 2026): core-model scientific review ========
+
+> Scientific-credibility pass on the core disruption model: formal spec, exact-
+> enumeration validation, numerical/complexity analysis, statistical-machinery
+> verification, ablations, an exploratory second estimator, reproducibility, and a
+> self-review. No outcome labels. Branch `main`; `.venv/bin/python3`.
+
+<!-- CRED_FINAL_REPORT: filled in Task 8 -->
+
+## PREFLIGHT (credibility pass)
+- Branch `main`, clean tree. Baseline tests: **197**.
+- sha256: variants `74487bd2…`; parents `2957adf5…`; config `6ca19c1f…`; PREREG
+  `06b7be3f…` (re-checked in Task 8).
+
+## Decisions (credibility pass; newest first)
+- Added `hypothesis==6.170.14` as a pinned TEST dependency (requirements.txt +
+  pyproject `[dev]`) for Task 2 property tests. Not a runtime dependency; the property
+  tests also guard with `importorskip`, and CI installs requirements.txt so it is present.
+
+## Task 1 — formal specification docs/MATH.md (DONE)
+- Notation + definitions: Boltzmann ensemble, partition function Z and RT, bpp matrix,
+  per-position categorical distribution over {unpaired, paired-with-retained-j, lumped
+  DELETED}, positional TVD, disruption D, and MFE as a point mass. Selection described as
+  layered on top of D (not part of it).
+- Properties with proofs/sketches, each cross-referenced to its test: P0 proper
+  distributions; P1 D∈[0,1]; P2 D(parent,parent)=0; P3 TVD is a metric on distributions
+  but D is NOT a metric between candidates (different per-candidate domains, asymmetric
+  parent-only reference, no identity of indiscernibles / triangle); P4 point-mass identity
+  D_MFE = fraction of retained positions whose MFE state differs; **P5 lumping deleted
+  partners is EXACT** (candidate mass there is identically 0), not an approximation; P6
+  complexity (candidates Θ(n²), folding O(n³)/O(n²) mem, full run O(n⁵) naive, cache helps).
+- Section 9 reserved for the Task-6 exploratory estimator. Overclaim-clean.
+
 <!-- ============================================================================ -->
 <!-- CONTINUATION RUN (Nov 1, 2026): label-free disagreement / screening tools.   -->
 <!-- Newest-at-top. The FINAL REPORT for this run is filled at the very end.       -->

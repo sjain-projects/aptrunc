@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0"]
+dev = ["pytest==9.2.0", "hypothesis==6.170.14"]
 
 [project.scripts]
 aptrunc = "aptrunc.cli:main"
