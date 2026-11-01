@@ -344,6 +344,23 @@ def main(argv=None):
     us.add_argument("--diagnostics", default="configs/diagnostics.yaml")
     us.add_argument("--config", default="config.yaml")
 
+    uw = sub.add_parser(
+        "ut-worksheet",
+        help="write a staging worksheet for new parents (seeded from UTexas leads)",
+    )
+    uw.add_argument("--clean", default="data/ut/ut_aptamers_clean.csv")
+    uw.add_argument("--leads", default="data/ut/ut_leads.csv")
+    uw.add_argument("--top", type=int, default=5, help="seed this many top parents")
+    uw.add_argument("--out", default="data/staging/new_parents_worksheet.csv")
+
+    uc = sub.add_parser(
+        "ut-check-worksheet",
+        help="validate a filled staging worksheet (label-blind; refuses affinity columns)",
+    )
+    uc.add_argument("--worksheet", required=True)
+    uc.add_argument("--parents", default="data/parents.csv")
+    uc.add_argument("--min-length", type=int, default=15)
+
     ig = sub.add_parser(
         "igem-package",
         help="write docs/IGEM_CURRENT_WORK.md + 4 captioned figures (no labels)",
@@ -424,6 +441,20 @@ def main(argv=None):
         )
         print(json.dumps(summary, indent=2))
         return
+    if args.cmd == "ut-worksheet":
+        from . import ut_worksheet
+
+        summary = ut_worksheet.write_worksheet(args.out, args.clean, args.leads, args.top)
+        print(json.dumps(summary, indent=2))
+        return
+    if args.cmd == "ut-check-worksheet":
+        from . import ut_worksheet
+
+        report = ut_worksheet.check_worksheet(
+            args.worksheet, args.parents, args.min_length
+        )
+        print(json.dumps(report, indent=2))
+        raise SystemExit(0 if report["ok"] else 1)
     if args.cmd == "igem-package":
         from . import igem
 

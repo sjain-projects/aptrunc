@@ -1,0 +1,4 @@
+parent_id,name,kind,parent_sequence,source_doi,variant_id,start,end,notes
+UTX_JF801957H,Example staged parent (UTexas jf801957h),DNA,TGGTGGCTGTAGGTCAGCATCTGATCGGGTGTGGGTGGCGTAAAGGGAGCATCGGACAACG,https://doi.org/10.1021/jf801957h,UTX_JF801957H_v1,23,52,example only; promote manually after review
+UTX_JF801957H,Example staged parent (UTexas jf801957h),DNA,TGGTGGCTGTAGGTCAGCATCTGATCGGGTGTGGGTGGCGTAAAGGGAGCATCGGACAACG,https://doi.org/10.1021/jf801957h,UTX_JF801957H_v2,23,55,example only; promote manually after review
+UTX_JF801957H,Example staged parent (UTexas jf801957h),DNA,TGGTGGCTGTAGGTCAGCATCTGATCGGGTGTGGGTGGCGTAAAGGGAGCATCGGACAACG,https://doi.org/10.1021/jf801957h,UTX_JF801957H_v3,23,58,example only; promote manually after review

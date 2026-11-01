@@ -165,6 +165,28 @@
   projection deterministic, bounded [0,1], rejects k<2; igem_data.json has no affinity
   terms. Full suite 240 + 9 = **249**; overclaim scan clean. (Re-run in Phase E.)
 
+## A4 — staging worksheet for new parents (DONE)
+- `src/aptrunc/ut_worksheet.py` + `aptrunc ut-worksheet` / `aptrunc ut-check-worksheet`.
+  Respects HARD LIMIT 3: new parents go to `data/staging/`, never into the frozen
+  parents.csv/variants.csv/config.yaml/PREREG.md; promotion is a deliberate human step the
+  tool does NOT perform.
+- `ut-worksheet` writes a label-blind worksheet seeded from the top screenable UTexas leads
+  (parent sequence + child start/end coordinates pre-filled; parent_id/name/variant_id
+  blank). Columns: parent_id, name, kind, parent_sequence, source_doi, variant_id, start,
+  end, notes — **no affinity column**.
+- `ut-check-worksheet` validates: required columns; **hard refusal of any affinity/Kd
+  column** (kd|affinity|ic50|ec50|dissoc, HARD LIMIT 1); non-empty parent_id not already in
+  the frozen parents.csv; kind DNA/RNA; alphabet matches kind (no mixed DNA/RNA);
+  1<=start<=end<=len and kept length>=min_length; consistent parent_sequence per id. Exits
+  non-zero on failure.
+- Committed: `data/staging/new_parents_worksheet.csv` (seeded template, 12 rows/5 parents)
+  + `data/staging/example_filled_worksheet.csv` (a completed, check-passing example) +
+  `docs/ADDING_PARENTS.md` (the 4-step workflow + the frozen-files rule).
+- Tests (tests/test_ut_worksheet.py = 8): worksheet is label-blind; blank template fails;
+  committed filled example passes; affinity column rejected; bad kind/mixed-alphabet/
+  out-of-range/short-length flagged; duplicate of a frozen parent flagged; CLI exit codes;
+  doc + example clean. Full suite 272 + 8 = **280**; overclaim clean.
+
 ## A3 — screening + database reconciliation (DONE)
 - `aptrunc ut-screen` (src/aptrunc/ut_screen.py): ranks the Route-A leads that carry
   in-database coordinates by the EXISTING `pair_information` machinery only (predicted
