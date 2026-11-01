@@ -1,0 +1,2 @@
+toy_id,kind,sequence,purpose
+stemloop_A_tails,DNA,AAAAGGGGGAAACCCCCAAAA,"CONTEXT 5.4 test 6: trimming A tails (a=4,b=4) should disrupt far less than cutting into the stem (a=7). Verified: folds ....(((((...))))).... under DNA params"

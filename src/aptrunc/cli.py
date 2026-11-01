@@ -1,0 +1,341 @@
+"""CLI + pipeline orchestration (CONTEXT 5.5).
+
+`python -m aptrunc.cli run --parent CAP` (or --parent-csv / --sequence) folds the
+parent, scores every terminal candidate by both methods (ensemble and MFE), and
+writes per-method candidate tables, frontier tables, shortlists, and plots under
+the output dir, plus a run manifest. This uses NO outcome labels, so it is
+allowed on the real parents. The evaluator (labels, M5) lives in evaluate.py and
+is gated on a frozen PREREG.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+
+from .config import load_config, config_hash
+from .manifest import build_manifest, write_manifest
+from .generate import retained_indices
+from . import pipeline, score, plots
+
+VALID_DNA = set("ACGT")
+VALID_RNA = set("ACGU")
+MAX_LEN = 300
+
+
+def load_parent_row(parent_id: str, data_dir: str = "data") -> dict:
+    """Read one parent row from data/parents.csv (reading only; no labels)."""
+    path = Path(data_dir) / "parents.csv"
+    for r in csv.DictReader(open(path)):
+        if r["parent_id"].upper() == parent_id.upper():
+            return r
+    raise SystemExit(f"parent {parent_id!r} not found in {path}")
+
+
+def validate_sequence(seq: str, kind: str, min_length: int) -> str:
+    """Normalize + validate an input sequence; raise ValueError with a clear
+    message on illegal characters, mixed alphabet, or out-of-range length."""
+    s = seq.strip().upper()
+    if not s:
+        raise ValueError("empty sequence")
+    allowed = VALID_DNA if kind == "DNA" else VALID_RNA
+    bad = sorted(set(s) - allowed)
+    if bad:
+        other = "U" if kind == "DNA" else "T"
+        if other in bad:
+            raise ValueError(
+                f"{kind} sequence contains {other!r}; this looks like mixed "
+                f"DNA/RNA. Use --kind {'RNA' if kind == 'DNA' else 'DNA'} or fix the input."
+            )
+        raise ValueError(
+            f"illegal characters for {kind}: {''.join(bad)} "
+            f"(allowed: {''.join(sorted(allowed))})"
+        )
+    if len(s) < min_length + 1:
+        raise ValueError(
+            f"sequence length {len(s)} < min_length+1 ({min_length + 1}); "
+            f"no truncation candidate would exist"
+        )
+    if len(s) > MAX_LEN:
+        raise ValueError(
+            f"sequence length {len(s)} > {MAX_LEN} nt (too long for this tool)"
+        )
+    return s
+
+
+def run_parent(
+    seq: str,
+    name: str,
+    parent_id: str,
+    cfg,
+    cfg_path: str,
+    outdir: Path,
+    progress: bool = False,
+) -> dict:
+    pf, cand = pipeline.score_all_candidates(cfg, seq, progress=progress)
+    kind, temp, salt = (
+        cfg.folding.kind_default,
+        cfg.folding.temperature_C,
+        cfg.folding.salt_molar,
+    )
+
+    outdir = Path(outdir)
+    outdir.mkdir(parents=True, exist_ok=True)
+    summary = {
+        "parent_id": parent_id,
+        "name": name,
+        "n": len(seq),
+        "kind": kind,
+        "param_set": pf.param_set,
+        "n_candidates": int(len(cand)),
+        "min_length": cfg.candidates.min_length,
+        "methods": {},
+    }
+
+    for method, col in [("ensemble", "D_ensemble"), ("mfe", "D_mfe")]:
+        a = pipeline.analyze_method(cfg, cand, col)
+        L, Dn, tier, mask, udist = (
+            a["L_scaled"],
+            a["D_norm"],
+            a["tier"],
+            a["mask"],
+            a["udist"],
+        )
+        lead, leading_global, ranks = a["lead"], a["leading_global"], a["ranks"]
+
+        df = cand.copy()
+        df["D_raw"] = cand[col]
+        df["D_norm"] = Dn
+        df["L_scaled"] = L
+        df["tier"] = tier
+        df["on_frontier"] = mask
+        df["utopia_dist"] = udist
+        df["rank"] = ranks
+
+        shortlist = pipeline.build_shortlist(cfg, cand, col, a)
+
+        df.to_csv(outdir / f"{method}_candidates.csv", index=False)
+        df[mask].sort_values("L_scaled").to_csv(
+            outdir / f"{method}_frontier.csv", index=False
+        )
+
+        plots.frontier_plot(
+            outdir / f"frontier_{method}.png",
+            L,
+            Dn,
+            mask,
+            leading_global,
+            lead["leading_kind"],
+            lead["prominence"],
+            method,
+            name,
+        )
+        lr = df.iloc[leading_global]
+        ridx = retained_indices(int(lr["start"]), int(lr["end"]))
+        rr = score.score_candidate(pf, seq, ridx, kind, temp, salt)
+        tvd_i = (
+            rr["tvd_ensemble"]
+            if method == "ensemble"
+            else score.score_mfe(pf, rr["cand_fold"], ridx)[0]
+        )
+        plots.per_position_plot(
+            outdir / f"per_position_{method}.png",
+            ridx + 1,
+            tvd_i,
+            name,
+            f"{int(lr['start'])}-{int(lr['end'])}",
+            method,
+        )
+
+        with open(outdir / f"shortlist_{method}.json", "w") as f:
+            json.dump(
+                {
+                    "parent_id": parent_id,
+                    "method": method,
+                    "leading_candidate": {
+                        "kind": lead["leading_kind"],
+                        "start": int(lr["start"]),
+                        "end": int(lr["end"]),
+                        "length": int(lr["length"]),
+                    },
+                    "knee_prominence": round(lead["prominence"], 6),
+                    "has_knee": bool(lead["has_knee"]),
+                    "clear_knee": lead["clear_knee"],
+                    "knee_reason": lead.get("reason", ""),
+                    "shortlist": shortlist,
+                    "parameters": {
+                        "kind": kind,
+                        "param_set": pf.param_set,
+                        "temperature_C": temp,
+                        "salt_molar": salt,
+                        "min_length": cfg.candidates.min_length,
+                        "normalization": cfg.selection.normalization,
+                    },
+                },
+                f,
+                indent=2,
+            )
+
+        summary["methods"][method] = {
+            "leading": f"{int(lr['start'])}-{int(lr['end'])}",
+            "leading_kind": lead["leading_kind"],
+            "knee_prominence": round(lead["prominence"], 4),
+            "has_knee": bool(lead["has_knee"]),
+            "n_frontier": int(mask.sum()),
+        }
+
+    man = build_manifest(config_hash(cfg_path), cfg.seed, param_set=pf.param_set)
+    man["run"] = summary
+    write_manifest(outdir / "manifest.json", man)
+    return summary
+
+
+def _resolve_inputs(args, cfg):
+    """Yield (seq, name, parent_id, kind) from --parent / --parent-csv / --sequence."""
+    if args.parent:
+        row = load_parent_row(args.parent, args.data_dir)
+        yield (
+            row["sequence"].strip().upper(),
+            row["name"],
+            row["parent_id"],
+            row.get("kind", cfg.folding.kind_default).strip().upper(),
+        )
+    elif args.parent_csv:
+        for r in csv.DictReader(open(args.parent_csv)):
+            kind = r.get("kind", cfg.folding.kind_default).strip().upper()
+            seq = validate_sequence(r["sequence"], kind, cfg.candidates.min_length)
+            yield seq, r.get("name", r["id"]), r["id"], kind
+    elif args.sequence:
+        kind = (args.kind or cfg.folding.kind_default).upper()
+        seq = validate_sequence(args.sequence, kind, cfg.candidates.min_length)
+        yield seq, args.name, args.name, kind
+    else:
+        raise SystemExit("provide --parent, --parent-csv, or --sequence")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="aptrunc")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    r = sub.add_parser("run", help="score + rank truncations for a parent (no labels)")
+    r.add_argument("--parent", help="parent_id in data/parents.csv (e.g. CAP, BP60)")
+    r.add_argument("--parent-csv", help="CSV with columns id, kind, sequence")
+    r.add_argument("--sequence", help="raw sequence (use with --kind and --name)")
+    r.add_argument("--kind", choices=["DNA", "RNA"], help="alphabet for --sequence")
+    r.add_argument("--name", default="custom", help="display name for --sequence")
+    r.add_argument("--min-length", type=int, help="override candidates.min_length")
+    r.add_argument("--seed", type=int, help="override seed")
+    r.add_argument("--config", default="config.yaml")
+    r.add_argument("--data-dir", default="data")
+    r.add_argument("--out", default="results")
+    r.add_argument("--quiet", action="store_true", help="suppress the progress bar")
+
+    rp = sub.add_parser("report", help="write a self-contained HTML report (no labels)")
+    rp.add_argument("--parent", help="parent_id in data/parents.csv")
+    rp.add_argument("--parent-csv", help="CSV with columns id, kind, sequence")
+    rp.add_argument("--sequence", help="raw sequence (use with --kind and --name)")
+    rp.add_argument("--kind", choices=["DNA", "RNA"], help="alphabet for --sequence")
+    rp.add_argument("--name", default="custom", help="display name for --sequence")
+    rp.add_argument("--min-length", type=int, help="override candidates.min_length")
+    rp.add_argument("--config", default="config.yaml")
+    rp.add_argument("--data-dir", default="data")
+    rp.add_argument("--out", default="results")
+
+    fp = sub.add_parser("figures", help="generate poster figures (no outcome labels)")
+    fp.add_argument("--parent", help="parent_id in data/parents.csv")
+    fp.add_argument("--sequence", help="raw sequence (use with --kind and --name)")
+    fp.add_argument("--kind", choices=["DNA", "RNA"], help="alphabet for --sequence")
+    fp.add_argument("--name", default="custom", help="display name for --sequence")
+    fp.add_argument("--parent-csv", help=argparse.SUPPRESS)
+    fp.add_argument(
+        "--all", action="store_true", help="CAP, BP60, KAN, toy DNA, toy RNA"
+    )
+    fp.add_argument("--config", default="config.yaml")
+    fp.add_argument("--data-dir", default="data")
+    fp.add_argument("--out", default="figures")
+
+    vd = sub.add_parser("validate-data", help="validate data/ integrity (reads only)")
+    vd.add_argument("--data-dir", default="data")
+
+    dr = sub.add_parser(
+        "dryrun", help="SYNTHETIC dry-run evaluation report (no real Kd)"
+    )
+    dr.add_argument("--out", default="results")
+    dr.add_argument(
+        "--scenario",
+        default="ensemble_truth",
+        choices=["null", "ensemble_truth", "mfe_truth", "length_truth"],
+    )
+    dr.add_argument("--noise", type=float, default=1.0)
+    dr.add_argument("--seed", type=int, default=20261031)
+    dr.add_argument("--config", default="config.yaml")
+    dr.add_argument("--data-dir", default="data")
+
+    args = ap.parse_args(argv)
+    if args.cmd == "validate-data":
+        from . import validate_data
+
+        raise SystemExit(validate_data.print_report(args.data_dir))
+    if args.cmd == "dryrun":
+        from . import dryrun
+
+        cfg = load_config(args.config)
+        res = dryrun.build_dryrun(
+            cfg, args.data_dir, seed=args.seed, scenario=args.scenario, noise=args.noise
+        )
+        outdir = Path(args.out)
+        outdir.mkdir(parents=True, exist_ok=True)
+        path = outdir / "dryrun.html"
+        path.write_text(dryrun.render_html(res))
+        print(f"{path}  (label={res['label']}, robust={res['robust']})")
+        return
+    if args.cmd == "figures":
+        from . import figures as figures_mod
+
+        cfg = load_config(args.config)
+        if args.all:
+            stems = figures_mod.generate_all(cfg, args.out, data_dir=args.data_dir)
+            print(f"wrote {len(stems)} figures to {args.out}")
+        else:
+            for seq, name, pid, kind in _resolve_inputs(args, cfg):
+                res = figures_mod.generate_parent_figures(
+                    seq, name, pid, kind, cfg, args.out
+                )
+                print(f"{pid}: {len(res['stems'])} figures -> {args.out}")
+        return
+    if args.cmd == "report":
+        from . import report as report_mod
+
+        cfg = load_config(args.config)
+        if args.min_length is not None:
+            cfg.candidates.min_length = args.min_length
+        for seq, name, pid, kind in _resolve_inputs(args, cfg):
+            cfg.folding.kind_default = kind
+            outdir = Path(args.out) / pid
+            outdir.mkdir(parents=True, exist_ok=True)
+            html_text = report_mod.build_html_report(pid, name, seq, cfg, args.config)
+            path = outdir / "report.html"
+            path.write_text(html_text)
+            print(str(path))
+        return
+    if args.cmd == "run":
+        cfg = load_config(args.config)
+        if args.min_length is not None:
+            cfg.candidates.min_length = args.min_length
+        if args.seed is not None:
+            cfg.seed = args.seed
+        for seq, name, pid, kind in _resolve_inputs(args, cfg):
+            cfg.folding.kind_default = kind
+            outdir = Path(args.out) / pid
+            summary = run_parent(
+                seq, name, pid, cfg, args.config, outdir, progress=not args.quiet
+            )
+            print(json.dumps(summary, indent=2))
+
+
+if __name__ == "__main__":
+    main()

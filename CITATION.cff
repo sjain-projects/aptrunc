@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "aptrunc: ensemble-based scoring of aptamer truncations (predicted structural disruption)"
+version: 0.1.0
+date-released: 2026-10-31
+license: MIT
+authors:
+  - family-names: Jain
+    given-names: Samvar
+  - family-names: Polavarapu
+    given-names: Lalith
+keywords:
+  - aptamer
+  - truncation
+  - RNA secondary structure
+  - ViennaRNA
+  - total variation distance

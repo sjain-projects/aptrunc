@@ -1,0 +1,29 @@
+parent_id,variant_id,start,end,length,sequence,variant_type,kd_value,kd_sd,kd_unit,ratio_vs_parent,censored_no_binding,peer_reviewed,source_doi,status,notes
+CAP,CAP_seq2,6,80,75,CACAGAGGTCAGATGACTTCAGTGAGTTGTCCCACGGTCGGCGAGTCGGTGGTAGCCTATGCGTGCTACCGTGAA,terminal,0.877,not_reported,uM,1.2457,False,True,10.3390/bios13060660,verified,R2=0.973
+CAP,CAP_seq3,1,75,75,AGCAGCACAGAGGTCAGATGACTTCAGTGAGTTGTCCCACGGTCGGCGAGTCGGTGGTAGCCTATGCGTGCTACC,terminal,0.645,not_reported,uM,0.9162,False,True,10.3390/bios13060660,verified,R2=0.946
+CAP,CAP_seq4,6,75,70,CACAGAGGTCAGATGACTTCAGTGAGTTGTCCCACGGTCGGCGAGTCGGTGGTAGCCTATGCGTGCTACC,terminal,0.661,not_reported,uM,0.9389,False,True,10.3390/bios13060660,verified,R2=0.945
+CAP,CAP_seq5,21,80,60,ACTTCAGTGAGTTGTCCCACGGTCGGCGAGTCGGTGGTAGCCTATGCGTGCTACCGTGAA,terminal,1.712,not_reported,uM,2.4318,False,True,10.3390/bios13060660,verified,R2=0.924
+CAP,CAP_seq6,1,60,60,AGCAGCACAGAGGTCAGATGACTTCAGTGAGTTGTCCCACGGTCGGCGAGTCGGTGGTAG,terminal,4.014,not_reported,uM,5.7017,False,True,10.3390/bios13060660,verified,R2=0.905
+CAP,CAP_seq7,21,60,40,ACTTCAGTGAGTTGTCCCACGGTCGGCGAGTCGGTGGTAG,terminal,0.37,not_reported,uM,0.5256,False,True,10.3390/bios13060660,verified,R2=0.882
+CAP,CAP_seq8,31,80,50,GTTGTCCCACGGTCGGCGAGTCGGTGGTAGCCTATGCGTGCTACCGTGAA,terminal,0.153,not_reported,uM,0.2173,False,True,10.3390/bios13060660,verified,R2=0.853
+CAP,CAP_seq9,1,50,50,AGCAGCACAGAGGTCAGATGACTTCAGTGAGTTGTCCCACGGTCGGCGAG,terminal,0.092,not_reported,uM,0.1307,False,True,10.3390/bios13060660,verified,R2=0.914
+CAP,CAP_seq10,31,50,20,GTTGTCCCACGGTCGGCGAG,terminal,3.109,not_reported,uM,4.4162,False,True,10.3390/bios13060660,verified,R2=0.699
+CAP,CAP_seq11,41,80,40,GGTCGGCGAGTCGGTGGTAGCCTATGCGTGCTACCGTGAA,terminal,0.426,not_reported,uM,0.6051,False,True,10.3390/bios13060660,verified,R2=0.757
+BP60,BP55,1,55,55,CCGCCGTTGGTGTGGTGGGCCTAGGGCCGGCGGCGCACAGCTGTTATAGACGTCT,terminal,11.6,1.0,uM,0.7342,False,True,10.3390/bios12110913,verified,
+BP60,BP50,1,50,50,CCGCCGTTGGTGTGGTGGGCCTAGGGCCGGCGGCGCACAGCTGTTATAGA,terminal,9.5,0.5,uM,0.6013,False,True,10.3390/bios12110913,verified,
+BP60,BP45,1,45,45,CCGCCGTTGGTGTGGTGGGCCTAGGGCCGGCGGCGCACAGCTGTT,terminal,12.5,0.8,uM,0.7911,False,True,10.3390/bios12110913,verified,
+BP60,BP40,1,40,40,CCGCCGTTGGTGTGGTGGGCCTAGGGCCGGCGGCGCACAG,terminal,15.4,0.9,uM,0.9747,False,True,10.3390/bios12110913,verified,
+BP60,BP35,1,35,35,CCGCCGTTGGTGTGGTGGGCCTAGGGCCGGCGGCG,terminal,20.2,1.0,uM,1.2785,False,True,10.3390/bios12110913,verified,
+BP60,BP34,2,35,34,CGCCGTTGGTGTGGTGGGCCTAGGGCCGGCGGCG,terminal,307.0,249.0,uM,19.4304,False,True,10.3390/bios12110913,verified,huge SD; paper attributes loss to the 5' C removed from BP35
+BP60,BP33,1,33,33,CCGCCGTTGGTGTGGTGGGCCTAGGGCCGGCGG,terminal,10.5,1.5,uM,0.6646,False,True,10.3390/bios12110913,verified,
+BP60,BP31,2,32,31,CGCCGTTGGTGTGGTGGGCCTAGGGCCGGCG,terminal,13.4,1.5,uM,0.8481,False,True,10.3390/bios12110913,verified,
+BP60,BP29,3,31,29,GCCGTTGGTGTGGTGGGCCTAGGGCCGGC,terminal,12.4,3.4,uM,0.7848,False,True,10.3390/bios12110913,verified,
+BP60,BP27,4,30,27,CCGTTGGTGTGGTGGGCCTAGGGCCGG,terminal,56.0,9.0,uM,3.5443,False,True,10.3390/bios12110913,verified,
+BP60,BP25,5,29,25,CGTTGGTGTGGTGGGCCTAGGGCCG,terminal,,,uM,,True,True,10.3390/bios12110913,verified,NB = no binding in ITC; treat as failure
+KAN,s12_13_82m1,37,80,44,GATCAAGGTCGGAGCGAGAATTTTTTCGCGGAGTCGGCTGGATC,terminal,96.0,8.7,nM,0.2021,False,True,10.3390/ijms262211234,verified,44 nt; paper: primers/dangling capture-probe removed
+KAN,s12_13_82m2,,,,,non_terminal_unmapped,101.0,8.0,nM,0.2126,False,True,10.3390/ijms262211234,sequence_in_figure_only,m1 + two added GC pairs at ends (added bases not in parent)
+KAN,s12_13_82m4,,,,,non_terminal_unmapped,199.0,24.9,nM,0.4189,False,True,10.3390/ijms262211234,sequence_in_figure_only,A41C substitution; background (m1 vs m2) not stated in text
+KAN,s12_13_82m5,,,,,non_terminal_unmapped,106.0,8.7,nM,0.2232,False,True,10.3390/ijms262211234,sequence_in_figure_only,hairpin region 51-66 shortened with interior-loop change; internal change + added GC pairs
+KAN,s12_13_82m6,,,,,non_terminal_unmapped,519.0,48.4,nM,1.0926,False,True,10.3390/ijms262211234,sequence_in_figure_only,hairpin 51-66 shortened keeping interior loop + 2 GC pairs
+KAN,s12_13_82m7,,,,,non_terminal_unmapped,109.0,14.9,nM,0.2295,False,True,10.3390/ijms262211234,sequence_in_figure_only,42 nt; m5-like + AG->TT hairpin loop + 2 GC pairs
+KAN,s12_13_82m8,,,,,non_terminal_unmapped,2200.0,352.0,nM,4.6316,False,True,10.3390/ijms262211234,sequence_in_figure_only,G66 deletion (interior loop); paper reports 22-fold loss which matches 2200/101 (m2-like background); not stated in text

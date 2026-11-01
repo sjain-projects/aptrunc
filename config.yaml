@@ -1,0 +1,55 @@
+# ALL tunable parameters. The authors freeze these in PREREG.md BEFORE the first
+# real-benchmark run (CONTEXT.md Section 7). Do not tune on results.
+# Every key here is read by the code; tests/test_config_wiring.py checks each one
+# changes behavior, and asserts PREREG.md agrees with this file.
+seed: 20261031
+
+folding:
+  kind_default: DNA            # DNA and RNA are NEVER pooled (CONTEXT 10.2)
+  dna_param_set: Mathews2004   # RNA.params_load_DNA_Mathews2004 (verified in 2.7.2)
+  rna_param_set: Turner2004    # RNA.params_load_RNA_Turner2004
+  temperature_C: 37.0          # primary = ViennaRNA default (CONTEXT 7.6)
+  salt_molar: null             # salt correction OFF for primary; sensitivity only
+  n_workers: 1                 # >1 parallelizes candidate folding (byte-identical to serial)
+  cache_dir: null              # on-disk fold cache directory; null = disabled
+
+candidates:
+  min_length: 15               # primary (CONTEXT 7.1)
+  step_nt: 1                   # 1-nt increments (CONTEXT 5.2)
+  include_internal_deletions: false  # exploratory only; not implemented
+
+disruption:
+  boundary_window_nt: 5        # diagnostic only, NOT part of the primary score (5.4)
+
+selection:
+  normalization: minmax        # per-parent min-max (CONTEXT 5.5)
+  knee_prominence_threshold: null  # null = report prominence continuously, no binary call
+  shortlist_size: 5
+  tie_break: [length_reduction, start]  # higher reduction first, then lower start
+
+evaluation:
+  success_ratio: 2.0           # primary (CONTEXT 7.4). ratio = Kd_variant / Kd_parent
+  success_ratio_sensitivity: [1.5, 3.0]
+  min_length_sensitivity: [20, 25]
+  primary_metric: pairwise_concordance   # headline metric (queue item F)
+  secondary_metrics: [top1_success, reciprocal_rank, balanced_accuracy, spearman_Draw_logratio]
+  bootstrap_resamples: 10000
+  bootstrap_resamples_sim: 2000
+  small_n_warning_below: 5
+  censored_no_binding_counts_as: failure  # BP25 'NB'
+  censored_no_binding_sensitivity: [exclude]
+  include_statuses: [verified]            # evaluator refuses anything else
+  primary_parents: [CAP, BP60]            # rich terminal series used for rank metrics
+  rank_metric_excluded_parents: [KAN, ACHE]  # KAN: one terminal case; ACHE: blocked
+  temperature_sensitivity_C: [25.0]
+  uncertain_label_sd_multiplier: 1.0      # flag if ratio +/- k*SD straddles threshold
+
+baselines:                     # length_only ON; others OFF until authors approve
+  length_only: true
+  primer_first: false
+  trim_unpaired_termini: false
+  random: false
+  shuffle_control: true
+
+decision_rules:
+  primary_threshold: 2.0       # headline success_ratio for the verdict (item J)

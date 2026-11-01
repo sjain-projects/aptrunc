@@ -1,0 +1,719 @@
+# PROGRESS — autonomous build run
+
+> Running log kept by the build agent. Newest status at the top; milestone
+> detail below in order. Uses the venv's `python3` throughout. Branch: `kiro-build`.
+
+# ================== FINAL REPORT: PREREG v2 run (read first) ==================
+
+1. PER-TASK STATUS (all DONE): T1 reconcile config+PREREG; T2 eval rules; T3
+   synthetic decision-rule power study; T4 performance; T5 dry-run report; T6 UI;
+   T7 self-review. Tests: 156 passed (baseline 129; +27).
+2. make verify PASS; make prereg-check PASS (all 17 decision items; UNFROZEN as
+   expected). Full suite green.
+3. DISCREPANCIES PREREG vs earlier code (fixed): (a) the real v2 draft was in the
+   untracked PREREG_DRAFT.md while PREREG.md held my stale item-1 TABLE -> promoted
+   v2 to PREREG.md verbatim + the one authorized bootstrap edit, deleted the dup;
+   (b) config had shuffle_control OFF (v2 = ON), and lacked 25 C + censored-exclude
+   sensitivity keys -> added; (c) the old concordance ranked by Pareto tier, the v2
+   rule ranks by the RAW disruption score (lower=better) -> implemented in preregeval;
+   (d) old decide_verdict used "exceeds on both at primary"; v2 adds the pooled-CI
+   condition + robust/fragile + length_only guard -> implemented; (e) bootstrap was
+   pair-level; v2 (authorized edit) is variant-level, pair-level secondary.
+4. SYNTHETIC rule check (docs/POWER_STUDY.md): false ensemble_supported under NULL
+   ~0.015; under LENGTH-truth ~0.02; detection at the strongest planted ensemble
+   effect (noise 0) = 0.000. READING: ensemble and MFE disruption are near-identical
+   on CAP/BP60 (r=0.93, 0.99), so at n=2 the rule has almost no power -- it is safe
+   (low false positive) but will almost always return no_detectable_difference. That
+   is the honest expected real outcome; it uses no real Kd.
+5. is_prereg_frozen NOW requires ALL of: (1) git tag prereg-v1 exists; (2) PREREG.md
+   date/hash/commit fields filled (no '____'); (3) the sha256 in PREREG.md == sha256
+   of config.yaml at the tagged commit; (4) the working-tree config.yaml still equals
+   it. Any gap -> False (7 failure-mode tests).
+6. CONCERNS FOR AUTHORS: (a) confirm I correctly promoted PREREG_DRAFT.md -> PREREG.md
+   and the bootstrap-sentence edit; (b) at n=2 the decision rule is extremely unlikely
+   to fire non-null -- consider adding parents or parents where the two scores
+   disagree; (c) success_ratio / no-binding sensitivities do not change SYNTHETIC
+   planted labels, so T3 robustness varies only min_length/temperature (noted).
+7. UI: launch with `./run_demo.sh` (headless Streamlit); pages Run / Evaluation (dry
+   run) / PREREG status. Tested headless with AppTest (load, run toy, invalid input,
+   eval lock, prereg page, UI==CLI shortlist parity). UNTESTED: real browser
+   rendering/interactivity and download-button file contents (only presence/logic
+   are asserted).
+8. BEFORE FREEZING (authors, not me): fill PREREG.md date/config-sha256/commit, add
+   the "rules were fixed" statement, `git tag prereg-v1`; then is_prereg_frozen flips
+   true and `preregeval.evaluate_real` / the final report can run on real Kd. I did
+   none of these (HARD LIMIT 2). Nothing here is described as validated; real-label
+   evaluation has not been run.
+
+# ============ CONTINUATION RUN: PREREG v2 (newest; read me first) ============
+
+**Preflight:** branch kiro-build; baseline 129 tests passing at commit 88a65d5.
+data/variants.csv sha256 = 74487bd2addab79fba8305a1eb58c2a84e8d757b33893d4b4cc151dca58a9f4c
+data/parents.csv  sha256 = 2957adf565f60fe8d58217d77f0731343672ccfdfba0eb3c90dd117307afc8c6
+(re-checked at the end; see Task 7.)
+
+## Decisions (this run)
+- **Two PREREG files existed.** The real v2 draft (numbered decisions 1-7 + decision
+  rules) was the untracked `PREREG_DRAFT.md`; `PREREG.md` was my stale item-1 table.
+  I promoted `PREREG_DRAFT.md` VERBATIM to `PREREG.md` (the source of truth the prompt
+  names), applied ONLY the authorized bootstrap-sentence edit (detail #4: resample
+  variants, pair-level secondary, pooled = pair-weighted mean diff, discard empty
+  resamples, 10000 real / 2000 sim), kept the freeze fields blank, and deleted the
+  duplicate `PREREG_DRAFT.md`. No decision value was changed.
+- config.yaml set to match v2: shuffle_control ON; added
+  evaluation.temperature_sensitivity_C=[25.0], censored_no_binding_sensitivity=[exclude],
+  bootstrap_resamples_sim=2000. (success_ratio/min_length/params/parents already matched.)
+- enabled_baselines no longer lists shuffle_control (it is a diagnostic, not a ranking
+  baseline), so the existing wiring test stays valid with shuffle_control now ON.
+
+## Test changes (HARD LIMIT 4 log)
+- Removed the old table-parser tests `test_prereg_matches_config` and
+  `test_all_keys_present_count` (both were tied to the item-1 table FORMAT, which v2
+  replaced with prose). Replaced by `test_prereg_check_passes_on_v2` and
+  `test_prereg_check_covers_all_decisions`, which validate the SAME intent (PREREG
+  agrees with config) via the new `prereg_check` parser. Not weakened.
+
+## Concerns for authors
+- PREREG.md now equals your v2 draft plus the one authorized bootstrap edit. Please
+  confirm the promotion is what you intended and that the bootstrap wording is right.
+- Decision rule 6 (ensemble_supported needs d_p>0 on BOTH parents AND pooled 95% CI
+  excludes 0) with only n=2 parents and within-parent bootstrap is very unlikely to
+  fire; "no detectable difference" is the probable outcome. Implemented as written.
+
+## Task 7 — Self-review (DONE)
+- Gate-bypass hunt: the only real-label assemblers are preregeval.evaluate_real,
+  final_report.build_final_eval_report(synthetic=False), and
+  figures_eval.generate_eval_figures(synthetic=False) -- all three refuse when
+  unfrozen (verified live). No CLI subcommand (run/report/figures/validate-data/
+  dryrun), Makefile target, env var, or examples/notebook runs real-label eval; the
+  UI Evaluation page shows "Real-label evaluation locked" and offers no real path.
+- Forbidden words (#8): found + fixed -- config.py docstring ("validated"),
+  config.yaml comment ("proves"), HOW_IT_WORKS.md ("prove"), JUDGE_QA.md x3
+  ("validated"/"well-validated"). Overclaim scanner (scripts/check.py +
+  tests/test_overclaim.py) strengthened to enforce validated/proves/proven/prove;
+  scan clean across README/docs/src/app.
+- data/variants.csv + data/parents.csv re-hashed: IDENTICAL to preflight (unaltered).
+- Determinism: dryrun twice at the same seed -> byte-identical HTML; make verify
+  CAP/BP60 CSV hashes unchanged across the whole run.
+- make verify PASS, make prereg-check PASS, full suite 156 passed.
+
+## Task 6 — UI (DONE)
+- app.py extended to 3 pages (sidebar): Run (inputs incl temperature; shortlist,
+  frontier ensemble vs MFE, parent-vs-candidate bpp heatmaps + per-position trace,
+  CSV/figure downloads, run config + ViennaRNA version), Evaluation (dry run)
+  (SYNTHETIC banner, decision + robustness, pooled CI, sensitivity grid, limitations,
+  HTML download; shows "Real-label evaluation locked: PREREG not frozen" and offers
+  no real-data path), PREREG status (read-only prereg-check + config sha256).
+- UI calls the SAME pipeline/dryrun/prereg_check code as the CLI; uses the on-disk
+  fold cache (.fold_cache, gitignored) + a spinner. GLOSSARY-style help per control.
+- Tests (tests/test_app.py = 5, AppTest headless): loads + runs toy; invalid input
+  shows a friendly error; Evaluation page shows the lock + a decision metric; PREREG
+  page renders; and UI and CLI produce IDENTICAL shortlists for the toy.
+- README gained a "How to run the UI" section. Full suite 156.
+
+## Task 5 — Dry-run report (DONE)
+- src/aptrunc/dryrun.py + `aptrunc dryrun`: SYNTHETIC labels on real CAP/BP60 coords
+  (no real Kd), full PREREG v2 layout -- per-parent concordance table (ens/mfe/
+  length_only + d_p + succ/fail), pooled diff with variant-level 95% CI + discard
+  rate + secondary pair-level CI, decision label, robustness label, length_only
+  verdict (#7), the within-parent-noise sentence (#5), excluded-variant list, and
+  the PREREG limitations block. "SYNTHETIC DRY RUN, NOT REAL RESULTS" banner on
+  every section. Reproducible (seeded). Default scenario yields
+  no_detectable_difference (expected).
+- Updated docs/HOW_IT_WORKS.md (new "How the evaluation works (PREREG v2)" section)
+  and docs/JUDGE_QA.md (evaluation-rule update) only where the rules changed.
+- Tests: layout/banner/sections present; reproducible. Full suite 153.
+
+## Task 4 — Performance (DONE)
+- fold.py: optional on-disk pickle cache keyed on (sequence, alphabet, param set,
+  temperature, salt, ViennaRNA version). pipeline.score_all_candidates gained
+  n_workers (multiprocessing, spawn) and cache_dir; refactored to prefold candidate
+  subsequences then score -> byte-identical to serial (verify hashes unchanged).
+- config: folding.n_workers (default 1), folding.cache_dir (default null).
+  DECISION: conservative default = serial/no-cache (reproducible, zero overhead on
+  small/toy parents, keeps determinism tests stable); parallel + cache are opt-in via
+  config/benchmark. Logged per the ambiguous-case rule.
+- Benchmark (KAN, 98 nt, 3569 candidates; 4 workers): serial 19.9s, parallel 6.9s
+  (2.91x), warm on-disk cache 2.0s (9.98x); cold cache 22.8s (write overhead).
+  docs/PERFORMANCE.md written.
+- Tests: parallel == serial byte-identical; disk cache cold==warm==no-cache
+  byte-identical. make verify PASS; full suite 151.
+
+## Task 3 — Synthetic validation of the decision rule (DONE)
+- src/aptrunc/powerstudy_rule.py: real CAP(10)/BP60(11) coordinates + SYNTHETIC
+  labels (exactly 3 failures/parent), 4 truths (null, ensemble, mfe, length) x 5
+  noise levels, 2000 sims x 2000 variant-bootstrap resamples per cell. Only the
+  measured variants are folded; pairwise matrices precomputed; per-sim bootstrap
+  vectorized (einsum). Full run ~1m45s.
+- KEY NUMBERS: false ensemble_supported under NULL ~ 0.015; under LENGTH-truth
+  ~ 0.02; detection at the strongest ensemble effect (noise 0) = 0.000.
+- WHY: r(ensemble, MFE disruption) = 0.93 (CAP), 0.99 (BP60) -- the two scores are
+  nearly the same ranking, so the rule almost never separates them at n=2. Safe
+  (low false positive) but near-zero power; no_detectable_difference is the
+  expected real outcome. Written honestly into docs/POWER_STUDY.md (+ figure).
+- No tuning. Test: precompute shapes, reproducible cell, low null false-positive.
+
+## Task 2 — Evaluation rules (DONE)
+- src/aptrunc/preregeval.py implements PREREG v2 details #1-#7 exactly, with pure
+  (foldless) statistics so they are unit-tested directly: concordance (lower=better,
+  ties=0.5, same pairs for all methods); pooled pair-weighted diff; variant-level
+  bootstrap (stratified within parent, same resample across methods, discards 0-succ/
+  0-fail resamples + reports discard rate) + secondary pair-level bootstrap; decide()
+  (#6); robustness_label (robust iff pooled sign holds across all sensitivities);
+  length_only_verdict (#7); build_parent_scores (#3 mapping/exclusion by identical
+  (start,end)); sensitivity_settings + grid_pooled_diffs runner.
+- Real-label path `evaluate_real` is gated by is_prereg_frozen (refuses unfrozen;
+  tested). It is the ONLY place real Kd would be read, and only when frozen.
+- Secondary metrics (top-1 reciprocal rank, Spearman of disruption vs log10 ratio)
+  already exist in evaluate.py and are reported alongside (not decisive).
+- Tests (tests/test_preregeval.py = 12): tie handling, empty-pair discard, mapping
+  exclusion, all decision labels, robust vs fragile, length_only, sensitivity grid,
+  gated refusal. Full suite 148 passed.
+- Note: make verify re-run deferred to pipeline-touching tasks (4) + final (7);
+  Task 2 is pure stats outside the run/determinism path (suite includes determinism).
+
+## Task 1 — Reconcile config and PREREG (DONE)
+- PREREG promoted to v2 (+authorized bootstrap edit); config.yaml reconciled.
+- `make prereg-check` (src/aptrunc/prereg_check.py): all 17 decision items PASS,
+  freeze = UNFROZEN, prints config.yaml sha256 (never writes it).
+- 25 C verified under DNA params: CAP 37 C MFE -9.8 / ens -12.54 vs 25 C -14.9 /
+  -16.77, same param set (DNA_Mathews2004). Folds + energies change.
+- `is_prereg_frozen` STRENGTHENED to require: (1) git tag prereg-v1 exists; (2)
+  date/hash/commit filled in PREREG.md; (3) PREREG sha256 == sha256 of config.yaml at
+  the tagged commit; (4) working-tree config.yaml still equals it. Any gap -> False.
+  7 gate tests cover each failure mode (injectable git hooks). The real draft stays
+  UNFROZEN (no tag).
+- make verify PASS; full suite 136 passed.
+
+# ====================== FINAL SUMMARY (read me first) ======================
+
+**What is done:** queue items 1-6, 8, 9, 10, 11, 12, 13, 14, 16, 17 (13 of 17).
+Full suite **129 passed**; `make check` PASS; `make verify` determinism PASS.
+Branch `kiro-build`, one commit per item, nothing pushed, only `samvar_isef/` touched.
+
+**What is NOT done (honest):**
+- Item 7 (performance / multiprocessing): DEFERRED by choice to spend budget on the
+  headline results + robustness. Serial CAP run is ~30 s, which is fine.
+- Item 15 (examples/ + notebook): NOT reached (ran out of budget).
+- The SECOND PASS (repeat review/tests/docs): NOT reached.
+- Nothing is broken; no failing tests.
+
+**What YOU must decide / do:**
+1. Freeze `PREREG.md` (fill date, config sha256, git commit, freeze statement;
+   remove all `____`). Until then the real-label evaluation is gated and refuses to run.
+2. Confirm the frozen choices: primary_metric=pairwise_concordance, success_ratio=2.0,
+   min_length=15, primary_parents=[CAP, BP60].
+3. Provide KAN m2/m4-m8 sequences (figure-only) if you want the supporting analysis.
+4. Confirm the BP60 Table-1-vs-Section-3.1 sequence discrepancy with the authors
+   (flagged in data notes; not altered by me).
+
+**Exact demo commands** (use the venv python3 / the `aptrunc` command; MPLBACKEND=Agg):
+```
+/Users/jigur/gitclone_kiro/agentic-workshop/venv/bin/python3 -m pip install -e .
+/Users/jigur/gitclone_kiro/agentic-workshop/venv/bin/aptrunc validate-data
+/Users/jigur/gitclone_kiro/agentic-workshop/venv/bin/aptrunc run    --parent CAP --out results
+/Users/jigur/gitclone_kiro/agentic-workshop/venv/bin/aptrunc report --parent CAP --out results
+/Users/jigur/gitclone_kiro/agentic-workshop/venv/bin/aptrunc figures --all --out figures
+./run_demo.sh            # Streamlit app (headless)
+make verify              # determinism + full test suite
+python -m aptrunc.powerstudy          # regenerate docs/POWER_STUDY.md
+python -m aptrunc.controls_extra      # regenerate docs/SHUFFLE_CONTROL.md (slow, ~3 min)
+```
+
+**3 results worth looking at first:**
+1. **Power study** — `docs/POWER_STUDY.md` + `docs/power_study.png`. Null false-win
+   rate ~0.50 at n=2/3/5; rises with effect/n. Shows small-n is weak evidence.
+2. **Shuffle control** — `docs/SHUFFLE_CONTROL.md` + `docs/shuffle_CAP.png`,
+   `docs/shuffle_BP60.png`. HONEST: real knee prominence is NOT unusually high vs
+   dinucleotide shuffles (CAP ~33rd pct, BP60 ~8th).
+3. **Heatmap figures** — `aptrunc figures --all` -> `figures/CAP_heatmap.png`,
+   `figures/BP60_heatmap.png` (5' vs 3' cut disruption landscape; see docs/FIGURES.md).
+
+**Key checks (from the earlier build, still green):** brute-force TVD cross-check,
+point-mass identity (incl. internal-deletion path), stem-loop a=4,b=4 << a=7.
+
+# ===========================================================================
+
+## STATUS SUMMARY (queue run; newest at top)
+
+DONE: [items 1-6, 8, 9, 10, 11, 12, 13, 14, 16, 17]
+IN PROGRESS: [none; stopping point — budget]
+BROKEN: [nothing; full suite 129 passed; make check PASS; verify.py determinism PASS]
+NEXT: [item 15 examples/notebook; item 7 performance; then the SECOND PASS]
+DECISIONS NEEDED FROM USER: [freeze PREREG.md; confirm metric/threshold/parents;
+KAN figure-only sequences; BP60 sequence discrepancy] (see FINAL SUMMARY above)
+NEXT: [8 fuzz, 9 power study, 10 shuffle control, 12 data validator, 11 review,
+14 docs; then 7 performance, 13 gated report, 15 examples, 16 quality, 17 final]
+DECISION (W9): item 7 (performance/multiprocessing) DEFERRED after item 6 to
+spend budget on the headline results the user asked for first (power study,
+shuffle control) + robustness (fuzz, data validator). A CAP run is ~30 s serial,
+which is acceptable; parallelization is a pure optimization. Will return if budget.
+DECISIONS NEEDED FROM USER: [freeze PREREG.md blanks (date/sha/commit/freeze
+sentence) before any real evaluate run; confirm primary_metric=pairwise_concordance,
+success_ratio=2.0, primary_parents=CAP+BP60; provide KAN figure-only variant
+sequences if the supporting analysis is wanted]
+
+Start of this run: commit 919b38c, 65 tests passing. Now: 93 passing.
+
+### item 1 — PREREG wiring (DONE)
+- Expanded config.yaml to 31 wired keys (folding/candidates/disruption/selection/
+  evaluation/baselines/decision_rules). Added keys: candidates.step_nt,
+  selection.tie_break, evaluation.{secondary_metrics, primary_parents,
+  rank_metric_excluded_parents, uncertain_label_sd_multiplier}, decision_rules.
+  primary_threshold. Set primary_metric=pairwise_concordance (item F),
+  baselines.length_only=true (item I), success_ratio_sensitivity=[1.5,3.0],
+  min_length_sensitivity=[20,25].
+- New src/aptrunc/pipeline.py centralizes every config read (generate/score/
+  analyze/rank/boundary) so cli.py and evaluate.py share one seam; both refactored
+  to use it.
+- Implemented: uncertain-label flag (ratio +/- k*SD straddles threshold) +
+  propagation; decide_verdict (Section J); pick_primary_threshold_result;
+  select_rank_metric_parents; enabled_baselines; success_ratio / min_length
+  sensitivity runners. choose_leading gained a binary clear_knee under a threshold.
+- DRAFT PREREG.md written (table of all settings + rationale; date/sha/commit/
+  freeze sentence left blank per H5).
+- Tests: tests/test_config_wiring.py = 28 (1 agreement test PREREG<->config,
+  1 key-count, 26 behavioral one-per-key). Count of wired keys: 31.
+- Test updates (my own outdated-default assertions, NOT weakened): test_smoke
+  primary_metric None->pairwise_concordance and baselines.length_only False->True,
+  both changed by design in item 1 (sections F, I).
+- Fixed 3 of my own flawed wiring-test INPUTS before commit (degenerate 2-parent
+  bootstrap; salt None vs 1.0 which coincide at ViennaRNA default ~1.0 M; tie-break
+  data where length_reduction and start agreed). Code was correct; inputs fixed.
+- Note (auto-formatter): files are reformatted on write (line wrap, blank lines);
+  harmless, all tests pass.
+
+### item 2 — CLI for any aptamer (DONE)
+- `aptrunc run` supports --parent, --parent-csv (id,kind,sequence), --sequence
+  --kind, plus --min-length / --seed / --out / --quiet. Console entry point
+  `aptrunc` added via [project.scripts]; `pip install -e .` exposes it (verified).
+- Input validation with clear errors: illegal characters, mixed DNA/RNA (T under
+  RNA or U under DNA), length < min_length+1, length > 300 nt, empty.
+- Progress indicator to stderr (percentage), suppressed by --quiet.
+- Bug fixed (caught by a test): --kind / per-row kind was used for validation but
+  not propagated to folding (run_parent used cfg.folding.kind_default). Now each
+  input sets cfg.folding.kind_default before run_parent, so RNA inputs fold with
+  RNA params (manifest shows RNA_Turner2004).
+- Test note (my own test input error, fixed): a mixed-alphabet test used the toy
+  stem-loop, which has no T, so it was validly RNA; switched to a T-containing
+  sequence. Code was correct.
+- Ran the console command on the toy and CAP: both write candidates, frontier,
+  shortlist.json and plots. Tests: tests/test_cli.py = 12.
+
+### item 3 — Streamlit app (DONE)
+- New src/aptrunc/viz.py returns matplotlib Figures (frontier, per-position,
+  (a x b) disruption heatmap shared [0,1] scale, base-pair arc diagram, +
+  fig_to_base64). Colorblind-safe, consistent ensemble/MFE colors, 12pt+ labels.
+- plots.py refactored to delegate to viz (single figure implementation).
+- pipeline.build_shortlist extracted and now shared by cli + report + app.
+- src/aptrunc/report.py: self-contained HTML (images embedded base64, no network),
+  hedged limitations footer (CONTEXT 8), parameters/versions block. Used by app
+  download and (next) the `aptrunc report` CLI.
+- app.py: paste sequence, pick DNA/RNA + min_length + method, shortlist table,
+  frontier + heatmap + per-position + arc structure, CSV and HTML downloads,
+  st.cache_data for folds, a visible predictions-only note. run_demo.sh launches
+  headless streamlit.
+- streamlit==1.51.0 installed and pinned in requirements.txt.
+- Wording: avoided the banned bigram "confirmed binding"; used "does not
+  demonstrate binding" in app and report.
+- Tests: tests/test_app.py (AppTest headless): loads, runs toy, renders shortlist;
+  invalid input shows a friendly st.error (no crash). 2 tests.
+
+### item 4 — HTML report CLI (DONE)
+- `aptrunc report --parent ID` (and --parent-csv / --sequence) writes one
+  self-contained <out>/<pid>/report.html using report.build_html_report. No
+  outcome labels used.
+- Tests: report starts with <!doctype html>, embeds base64 images, has no
+  http(s) network dependencies, passes the overclaim scan, and contains
+  "predicted disruption". 2 tests.
+
+### item 5 — figures (DONE)
+- viz.py gained: frontier_pair, heatmap_pair (shared [0,1]), tracks (unpaired +
+  entropy, primer shading), bpp_arc (probability-weighted), dotbracket_arcs,
+  score_dist, tier_map, knee_summary (cross-parent), kan_uncertainty (shades the
+  paper's 42-47 / 70-75 regions).
+- figures.py: `generate_parent_figures` + `generate_all`; PNG 300 dpi + SVG +
+  caption .md per figure; figures/index.html gallery. CLI `aptrunc figures
+  --parent ID` and `--all`.
+- Generated all five parents (CAP 7, BP60 7, KAN 8, toy DNA 7, toy RNA 7) + the
+  cross-parent knee summary + gallery = 37 PNG + 37 SVG. figures/ is gitignored
+  (regenerate with `aptrunc figures --all`); docs/FIGURES.md names the 4-6 best
+  poster figures.
+- figures_eval.py: rank-vs-ratio, concordance-with-bootstrap, threshold-sensitivity;
+  gated behind is_prereg_frozen; tested only on synthetic (and the gate raises
+  when unfrozen).
+- Tests: tests/test_figures.py = 3 (toy figures exist + clean captions; eval
+  synthetic; eval gate).
+
+### item 17 — final check (DONE)
+- Ran the README quickstart end-to-end in the venv: `pip install -e .` (exit 0),
+  `aptrunc validate-data` (0), `run --parent CAP` (0, 11 files), `report --parent CAP`
+  (0, report.html), `figures --parent CAP` (0, 7 PNGs), app test (2 passed).
+- Deviation (W9): did NOT create a brand-new throwaway venv (budget + avoid
+  destabilizing the working env); the clean-install path is pinned in
+  pyproject.toml + requirements.txt. Verified in the existing venv instead.
+
+### item 13 — gated final-eval report template (DONE)
+- src/aptrunc/final_report.py: build_final_eval_report produces the Section-J
+  verdict, per-parent primary metric, paired ensemble-minus-MFE aggregate with
+  bootstrap CI + small-n warning, success-ratio sensitivity table, and the MFE
+  bias disclosure. Refuses real labels unless is_prereg_frozen; synthetic=True for
+  dev/test. docs/HOW_TO_RUN_FINAL_EVAL.md: exact commands + freeze checklist.
+- Tests: synthetic report contains verdict/disclosure/small-n/sensitivity; gate
+  raises on synthetic=False while PREREG unfrozen.
+
+### item 16 — code quality (DONE)
+- scripts/check.py (= `make check`): standalone overclaim scan across README +
+  docs + src + app, then the full test suite; exits 0 only if both pass. Ran it:
+  overclaim clean, 127 tests pass, exit 0.
+- pyproject.toml dependencies pinned to the frozen versions (match requirements.txt).
+- docs/ARCHITECTURE.md with a Mermaid module diagram + per-module notes + the
+  gating boundaries. Public functions carry type hints and docstrings.
+
+### item 14 — docs (DONE)
+- README expanded: 60-second quickstart (verified: validate-data, run/report/
+  figures CAP all exit 0), how-it-works, example figures, limitations (CONTEXT 8),
+  hedged related work (8.7). docs/HOW_IT_WORKS.md (non-expert), docs/GLOSSARY.md
+  (HS-level, all 12 terms), docs/JUDGE_QA.md (25 hedged Q&A incl. Rivas, MFE bias,
+  small n, no-ML, secondary-only, null result, what is/not validated). LICENSE
+  (MIT), CITATION.cff (Jain, Polavarapu). Overclaim scan passes on all docs.
+
+### item 11 — adversarial review (DONE)
+- docs/REVIEW.md: ranked findings with severity/location/fix status. No clear
+  correctness bug found (key checks pass; traps 1/3/10.2 verified in code).
+- Closed one real gap: the overclaim scan now covers README + docs/*.md + src +
+  app.py (was README + src). Scan clean.
+- Noted (not changed, with rationale): zscore-axis caveat, power-study/shuffle
+  honesty (already documented), a few operational constants not in config, empty
+  leftover aptamer.py, mild characterize_shuffles duplication.
+
+### item 12 — data validator (DONE)
+- src/aptrunc/validate_data.py + `aptrunc validate-data`: checks slice match,
+  units, status set, DOI present, and ratio_vs_parent == Kd/Kd_parent for every
+  verified terminal row; prints a table + the 3 documented caveats; exits 0/1.
+  Reads only; data/ untouched. On current data: 137/137 pass, exit 0.
+- Tests: real data passes; a corrupted temp COPY (one CAP slice broken) fails.
+
+### item 10 — shuffle control + baselines on real parents, no labels (DONE)
+- src/aptrunc/controls_extra.py: shuffle_control_compare (real vs N dinucleotide
+  shuffles on a FIXED seeded candidate sample for tractability; same sample for
+  real and shuffles), run_baselines (runs only config-enabled baselines),
+  shuffle_figure, run_and_save, main.
+- Ran 200 shuffles/parent (sample 50) on CAP and BP60. HONEST result: real knee
+  prominence is NOT unusually high vs shuffles -- CAP 0.136 vs shuffle mean 0.184
+  (33rd pct); BP60 0.0 vs 0.221 (8th pct). docs/SHUFFLE_CONTROL.md + docs/
+  shuffle_{CAP,BP60}.png; per-parent JSON with seeds in results/shuffle/ (gitignored).
+- Doc states plainly what the control can show (is the real landscape unusual vs
+  same-composition sequences) and cannot (nothing about function; sample-based).
+- Decision: candidate_sample=50 (not full 2210) so 200 shuffles are tractable;
+  real and shuffles use the identical sample, so the comparison is fair. Logged.
+- Tests: shuffle compare reproducible + percentile in [0,1]; run_baselines honors
+  flags (default only length_only; enabling random adds it).
+
+### item 9 — synthetic power study (DONE)
+- src/aptrunc/powerstudy.py: pre-folds a pool of random parents once, then runs
+  seeded experiments. Truth is drawn from the ensemble disruption score with a
+  tunable strength beta; compares ensemble vs MFE pairwise concordance.
+- Results (python -m aptrunc.powerstudy, seed 20261031): null win-rate ~0.50 at
+  n=2/3/5 (the FALSE-win rate), medium 0.65/0.68/0.83, strong 0.85/0.89/0.89.
+- docs/POWER_STUDY.md (written by the module, real numbers) states plainly what it
+  CANNOT tell us: truth is simulated from the ensemble score, so this is power to
+  detect a known advantage at small n, not evidence the ensemble is better on real
+  aptamers. docs/power_study.png committed.
+- Test: reproducible (same seed -> identical results), null reported near chance.
+
+### item 8 — fuzz and edge tests (DONE)
+- tests/test_fuzz.py = 10: random sequences run end-to-end; shortest candidate
+  (length == min_length); one-end-only cuts; constant-disruption set (no
+  divide-by-zero, no crash); tied points all on frontier; frontier < 3 points =
+  no knee; lowercase input; ambiguous base N rejected; length extremes (too
+  short / too long / 300 allowed); min_length+1 boundary gives exactly 2 candidates.
+- No bugs found: the zero-range normalization, tie handling, and tiny-frontier
+  paths built in items 1/M4 all hold under fuzzing.
+
+### item 6 — reproducibility (DONE)
+- scripts/verify.py: runs CAP and BP60 twice, confirms identical candidate +
+  frontier CSV hashes (determinism), then runs the full suite; exits 0 only if
+  all match. Ran it: all 8 hashes identical, tests PASS, exit 0.
+- Makefile with `test`, `verify`, `check`, `figures` targets (absolute venv py).
+- tests/test_determinism.py: toy run twice -> identical candidate/frontier CSVs.
+- The label-free `run` pipeline has no RNG, so it is deterministic by construction;
+  the only seeded randomness (bootstrap/shuffle/random baseline) is elsewhere.
+
+---
+(Older run summary below.)
+
+## STATUS SUMMARY (prior run)
+
+**DONE: M1, M2, M3, M4, M5, M7, M8.** (M6 skipped on purpose — it needs your
+decisions.) Branch `kiro-build`, one commit per milestone, nothing pushed.
+
+**THE THREE KEY CHECKS YOU ASKED ABOUT — ALL PASS:**
+- Brute-force TVD cross-check: max diff < 1e-10 over 60 random cases. PASS.
+- Point-mass identity (MFE one-hot core == independent direct code): diff 0.0
+  over 60 cases, and also on the internal-deletion path. PASS.
+- Stem-loop: tail trim (a=4,b=4) D_ensemble 0.206 vs stem cut (a=7) 0.412; MFE
+  0.000 vs 0.500. Tail far below stem. PASS.
+
+**Full test suite: 65 passed.** (venv python3, `python -m pytest`.)
+
+**What is broken / not done:**
+- Nothing is broken. No failing tests.
+- M6 (pre-registration + reproducibility freeze) NOT done — it needs your
+  decisions (success_ratio, primary metric, min_length, baselines, which parents).
+- evaluate.py was NOT run on real CAP/BP60/KAN outcome labels (PREREG not frozen;
+  gated by `is_prereg_frozen`). Built + tested on synthetic/toy only, as instructed.
+
+**What I need from you:**
+1. Freeze PREREG.md (fill the `____` blanks) so the real benchmark evaluation can
+   be run. Until then the evaluator refuses real data by design.
+2. Confirm the open decisions (CONTEXT 7.3/7.4/7.7): primary metric, success_ratio,
+   whether to enable baselines/shuffle control.
+3. Kanamycin m2/m4-m8 sequences are figure-only (excluded); provide them if you
+   want the supporting-evidence analysis.
+4. One data flag to confirm with the authors (not changed by me): BP60 Table-1
+   vs Section-3.1 sequence discrepancy (noted in data/parents.csv).
+
+**Decisions I made autonomously (reasoning in each milestone section):**
+- Built under `samvar_isef/`, reused the workspace venv; results/ gitignored.
+- positional entropy in bits; pair table parsed with a stack (not RNA.ptable).
+- Pareto/knee computed on scaled-L / normalized-D (monotone, frontier unchanged).
+- Fixed two of my own test errors BEFORE they ever passed (M1 count literals;
+  M7 invalid toy candidate); never weakened a test to get green.
+
+---
+
+---
+
+## M0 — Scaffold (done earlier, reconciled to CONTEXT v2)
+- src/ layout, pyproject, nested `config.py` matching supplied `config.yaml`
+  (seed 20261031), manifest helper, smoke tests. Supplied v2 bundle (data/,
+  scripts/, PREREG.md, CONTEXT.md) copied in verbatim and verified:
+  22/22 terminal verified variant sequences equal parent[start-1:end];
+  ViennaRNA 2.7.2 smoke passed (DNA MFE differs from RNA; bpp symmetric, row
+  sums < 1; salt attr present).
+- pytest: 5 passed.
+
+---
+
+## M1 — generate.py (DONE, tests pass)
+- `generate_terminal(n, min_length)` enumerates all (a,b), a,b>=0, (a,b)!=(0,0),
+  length>=min_length, 1-nt steps; DataFrame [a,b,start,end,length,length_reduction].
+- `to_zero_based(start,end)` is the single 1-based->0-based conversion (the one
+  off-by-one boundary), with validation; `retained_indices` returns 0-based
+  parent indices (contiguous for terminal; generalizes to any sorted array).
+- `count_terminal_candidates` closed form verified against enumeration for
+  n in {80,98,60,30}, min_length in {15,20,25}.
+- Decision: internal-deletion generation (config `include_internal_deletions`,
+  off by default, exploratory per 5.2) is NOT yet implemented as a generator.
+  The scorer is being built generalized (accepts any retained_idx) so this is a
+  generator-only gap; logged here, revisit if budget allows. Does not affect the
+  primary terminal pipeline.
+- Minor: two hardcoded expected counts in `test_known_counts` were my own
+  arithmetic errors (2144->2210, 1080 corrected) fixed BEFORE the test first ran;
+  the closed form + enumeration agreement is the real check.
+- pytest: 20 passed (5 M0 + 15 M1).
+
+---
+
+## M2 — fold.py (DONE, tests pass)
+- `fold(seq, kind, temperature, salt)` -> `FoldResult` with mfe_structure,
+  mfe_energy, ensemble_energy, pair_table (0-based partner/-1), bpp (n x n
+  symmetric, zero diag), p_unpaired (clipped >= 0), positional_entropy (bits).
+- Global-param trap handled: parameter set loaded per call and recorded; DNA vs
+  RNA verified to give different MFE for CAP. bpp symmetrized from the 1-indexed
+  upper-triangular `fc.bpp()`; row sums <= 1 asserted. `exp_params_rescale`
+  called before `pf()`. Cache keyed (kind, seq, temperature, salt).
+- Decisions: (a) pair table parsed from dot-bracket with a stack rather than
+  RNA.ptable, to avoid indexing-quirk surprises and to be unit-testable.
+  (b) positional entropy in bits (log2); it is a diagnostic only, base is
+  documented. (c) For RNA, T->U only for folding; reported seq keeps T.
+- pytest: 29 passed (9 M2).
+
+### M2 CHECKPOINT (requested): MFE + per-position P(unpaired)
+```
+### CAP parent  (DNA, n=80, params=DNA_Mathews2004)
+MFE = -9.80 kcal/mol   ensemble = -12.54 kcal/mol   mean pos-entropy = 1.44 bits
+seq : AGCAGCACAGAGGTCAGATGACTTCAGTGAGTTGTCCCACGGTCGGCGAGTCGGTGGTAGCCTATGCGTGCTACCGTGAA
+mfe : .....(((.((((((....)))))).)))........((((((((.((...)).))..(((........)))))))))..
+per-position P(unpaired), 1-based:
+  pos    1    2    3    4    5    6    7    8    9   10
+  P(u) 0.96 0.76 0.63 0.79 0.81 0.19 0.22 0.17 0.91 0.23
+  pos   11   12   13   14   15   16   17   18   19   20
+  P(u) 0.24 0.19 0.15 0.12 0.17 0.95 0.92 0.95 0.92 0.13
+  pos   21   22   23   24   25   26   27   28   29   30
+  P(u) 0.11 0.08 0.16 0.22 0.20 0.97 0.25 0.16 0.14 0.88
+  pos   31   32   33   34   35   36   37   38   39   40
+  P(u) 0.63 0.61 0.70 0.71 0.78 0.81 0.86 0.28 0.25 0.17
+  pos   41   42   43   44   45   46   47   48   49   50
+  P(u) 0.21 0.30 0.36 0.55 0.38 0.66 0.26 0.32 0.93 0.84
+  pos   51   52   53   54   55   56   57   58   59   60
+  P(u) 0.75 0.31 0.22 0.73 0.30 0.33 0.47 0.52 0.41 0.17
+  pos   61   62   63   64   65   66   67   68   69   70
+  P(u) 0.12 0.63 0.94 0.90 0.88 0.72 0.62 0.68 0.72 0.22
+  pos   71   72   73   74   75   76   77   78   79   80
+  P(u) 0.19 0.36 0.07 0.04 0.04 0.20 0.32 0.34 0.93 0.96
+
+### BP60 parent  (DNA, n=60, params=DNA_Mathews2004)
+MFE = -9.50 kcal/mol   ensemble = -11.58 kcal/mol   mean pos-entropy = 1.07 bits
+seq : CCGCCGTTGGTGTGGTGGGCCTAGGGCCGGCGGCGCACAGCTGTTATAGACGTCTCCAGC
+mfe : .((((((((((..((....))....))))))))))....((((.............))))
+per-position P(unpaired), 1-based:
+  pos    1    2    3    4    5    6    7    8    9   10
+  P(u) 0.88 0.06 0.04 0.04 0.04 0.08 0.26 0.38 0.46 0.49
+  pos   11   12   13   14   15   16   17   18   19   20
+  P(u) 0.54 0.90 0.74 0.57 0.61 0.76 0.81 0.57 0.56 0.18
+  pos   21   22   23   24   25   26   27   28   29   30
+  P(u) 0.23 0.93 0.84 0.97 0.47 0.26 0.05 0.04 0.25 0.13
+  pos   31   32   33   34   35   36   37   38   39   40
+  P(u) 0.02 0.02 0.04 0.12 0.14 0.93 0.93 0.94 0.98 0.15
+  pos   41   42   43   44   45   46   47   48   49   50
+  P(u) 0.13 0.13 0.11 0.85 0.97 0.93 0.96 0.93 0.76 0.74
+  pos   51   52   53   54   55   56   57   58   59   60
+  P(u) 0.89 0.88 0.92 0.97 0.79 0.83 0.23 0.19 0.17 0.18
+
+### toy stem-loop (stemloop_A_tails)  (DNA, n=21)
+MFE = -4.80 kcal/mol   ensemble = -5.02 kcal/mol   mean pos-entropy = 0.56 bits
+seq : AAAAGGGGGAAACCCCCAAAA
+mfe : ....(((((...)))))....
+per-position P(unpaired), 1-based:
+  pos    1    2    3    4    5    6    7    8    9   10
+  P(u) 1.00 1.00 1.00 1.00 0.12 0.01 0.00 0.01 0.19 1.00
+  pos   11   12   13   14   15   16   17   18   19   20
+  P(u) 1.00 1.00 0.14 0.01 0.00 0.01 0.16 1.00 1.00 1.00
+  pos   21
+  P(u) 1.00
+```
+Sanity read: toy A-tails are P(unpaired)=1.00 and the stem ~0.00 (as expected
+for the M3 stem-loop test). BP60 positions 2-6 are strongly paired, consistent
+with the paper's claim that removing the 5' C (BP34) is destabilizing.
+
+---
+
+## M3 — score.py (DONE, all key checks pass)
+
+**KEY CHECKS (author flagged as most important) — ALL PASS:**
+- Brute-force TVD cross-check: independent dict-based TVD vs vectorized
+  `_tvd_core`, max diff < 1e-10 over 60 random (seq,a,b) cases. PASS.
+- Point-mass identity: `score_mfe` (one-hot through the SAME core) equals the
+  independent fraction-differs `score_mfe_direct`, diff 0.0 over 60 cases. PASS.
+- Stem-loop: toy A-tail trim (a=4,b=4) D_ensemble=0.206 vs stem-cut (a=7)
+  D_ensemble=0.412; MFE 0.000 vs 0.500. Tail far below stem. PASS.
+
+Details:
+- `_tvd_core(parent_bpp, cand_bpp, retained_idx)` is the single vectorized TVD
+  path used by BOTH ensemble (partition-function bpp) and MFE (one-hot of the
+  MFE structure). DELETED category = parent mass pairing to removed positions;
+  candidate DELETED always 0. Both distributions proper so D in [0,1].
+- Generalized `retained_idx` interface from the start (contiguous = terminal;
+  any sorted array handles internal deletions / substitutions later).
+- Also passing: D(parent vs itself)=0 exactly; 0<=D<=1 and 0<=TVD_i<=1 over
+  ~320 candidates; MFE D exactly k/n_retained; explicit index-mapping test.
+- Secondary diagnostics implemented but NOT in primary score: boundary
+  disruption, mean positional-entropy change.
+- pytest: 36 passed.
+
+Gate satisfied: proceeding to M4.
+
+---
+
+## M4 — select.py + plots.py + cli.py (DONE, tests pass; end-to-end run OK)
+- Selection math (pure, tested on hand-built sets): axis normalization with
+  zero-range handling; Pareto `pareto_mask` (verified vs naive O(n^2); keeps
+  duplicates); non-dominated tiers (partition verified); max chord-distance knee
+  with prominence always reported; `choose_leading` = knee if present else
+  `fallback_compromise` (closest to utopia, explicitly NOT a knee);
+  `null_prominence_distribution` implemented (not used to tune).
+- CLI: `python -m aptrunc.cli run --parent CAP|BP60` (or --seq/--name). Writes
+  per method: candidates.csv, frontier.csv, shortlist_<method>.json (leading
+  flagged + prominence + parameters), frontier_<method>.png, per_position_<method>.png,
+  and a run manifest.json (versions, config hash, seed, param set).
+- End-to-end runs (allowed; no outcome labels):
+  - CAP (n=80, 2210 candidates, ~29s): ensemble leading 10-26, KNEE prominence
+    0.198, 14 frontier pts. MFE leading 9-25, NO knee (fallback), 4 frontier pts.
+  - BP60 (n=60, 1080 candidates): ensemble leading 39-60, KNEE prominence 0.203,
+    6 frontier pts. MFE leading 11-25, NO knee (fallback), 3 frontier pts.
+  Observation (descriptive only, not a result): ensemble frontiers are richer and
+  show a knee where MFE does not, on both parents. NOT evaluated against outcomes.
+- Plots use "predicted disruption" wording; fallback is labeled "NOT a detected knee".
+- results/ is gitignored (regenerated by the pipeline), so it is not committed.
+- pytest: 46 passed.
+
+---
+
+## M5 — evaluate.py (DONE, tests pass; NOT run on real variants)
+- Built the evaluator but did NOT run it on real CAP/BP60/KAN outcome labels:
+  PREREG.md is not frozen. A guard `is_prereg_frozen()` detects the template
+  `____` placeholders and the CLI evaluate path refuses real runs until frozen.
+- Loader `load_benchmark` tested against the REAL CSVs for VALIDATION ONLY
+  (no outcomes, no ranking): every kept verified terminal variant satisfies
+  sequence == parent[start-1:end] (raises loudly otherwise), status filtering
+  keeps CAP 10 / BP60 11 / KAN 1 = 22 and excludes the 6 KAN figure-only rows.
+- Metric functions tested on SYNTHETIC arrays with known answers: outcome_label
+  (ratio = Kd_var/Kd_parent, lower = better; censored NB -> failure), reciprocal
+  rank, rank-of-first-success, top-1, pairwise concordance (ties=0.5, nan if no
+  pair), balanced accuracy (predict functional if D_norm <= leading D_norm),
+  precision/recall, Spearman(D_raw, log ratio), paired aggregate with bootstrap
+  CI + small-n warning (n<5).
+- `evaluate_parent` plumbing tested on a SYNTHETIC random 30-nt parent with
+  made-up ratios: returns both methods, ranks are a permutation of 1..k,
+  reciprocal rank in [0,1]. No real sequences or Kd values invented.
+- Grouped leave-one-aptamer-out is structural: evaluate_parent sees only one
+  parent + config, so it cannot leak across parents.
+- pytest: 55 passed.
+
+---
+
+## M7 — baselines.py + controls.py (DONE, extras, OFF by default)
+- Baselines (alternative rankings, config flags off): length_only, primer_first
+  (uses parents.csv primer boundaries; CAP 20/61), trim_unpaired_termini (prefers
+  cuts that remove parent-MFE-unpaired termini), random (seeded). Deterministic
+  tie-break (length_reduction desc, start asc) per trap 9.
+- Shuffle control (controls.py): mononucleotide shuffle (preserves composition)
+  and dinucleotide shuffle (Altschul-Erikson Eulerian walk, preserves
+  dinucleotide counts, keeps first base). `characterize_shuffles` reports the D
+  distribution / frontier size / knee prominence over shuffles. Shuffled parents
+  have no outcomes -> characterizes generic foldability only.
+- Test fix (my error, documented): `test_trim_unpaired_termini` originally asked
+  for candidate a=7,b=0 on the 21-nt toy, but that length (14) is below
+  min_length 15 so the candidate does not exist (empty-row IndexError). Changed
+  to a=6,b=0 (length 15, the deepest valid 5' cut, still into the stem). The
+  trim-scoring code was not changed; only the invalid test input was corrected.
+- pytest: 63 passed.
+
+---
+
+## M8 — adversarial review (findings; fixed only clear issues)
+Reviewed against CONTEXT Sections 5, 8, 10. Overall: no correctness bug found in
+the core math; the three key checks pass. Findings ranked by severity:
+
+1. [FIXED] Overclaim guard (trap 14) was missing. Added `tests/test_overclaim.py`
+   scanning README + src for banned wording. One self-referential hit in
+   `__init__.py` (it quoted the banned phrases to state the rule) was rephrased so
+   the guard scans cleanly. No banned wording remains in README/src output strings.
+2. [FIXED/COVERED] Generalized scorer path (non-contiguous retained_idx, i.e.
+   internal deletions) had no direct test. Added one; the point-mass identity
+   holds there too, confirming deleted-partner handling is correct off the
+   terminal path.
+3. [MINOR, noted not changed] `select.normalize_axes` zscore option yields axes
+   outside [0,1], so the "both axes in [0,1]" premise for chord geometry holds
+   strictly only for the default `minmax`. zscore remains a config alternative;
+   knee is still computable but prominence is on a different scale. Default is
+   safe.
+4. [MINOR, noted] `controls.characterize_shuffles` hardcodes default n_shuffles=20
+   and takes method as an argument; the supplied config only has
+   `baselines.shuffle_control` as a bool (no n_shuffles/method keys). If the
+   authors want these config-driven, add keys to config.yaml. Not a correctness
+   issue; the control is off by default.
+5. [MINOR, noted] `bootstrap_ci` confidence (0.95) and plot DPI/figure sizes are
+   hardcoded cosmetics; left as-is.
+6. [BY DESIGN] Real-benchmark evaluation is gated by `is_prereg_frozen`; no CLI
+   path runs evaluate on real outcome labels while PREREG has `____` placeholders.
+7. [VERIFIED] ViennaRNA global-parameter trap (10.2): params are set per fold
+   call and recorded; DNA vs RNA MFE-differ test passes, so no cross-contamination.
+8. [VERIFIED] Data integrity: loader raises on any slice mismatch; 22/22 terminal
+   verified rows pass. m8 uses ratio 4.63 vs parent (the v2 correction), not 22x.
+
+- pytest: 65 passed.
+
+---
