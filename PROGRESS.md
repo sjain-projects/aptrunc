@@ -40,6 +40,24 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## D4 — Bayesian hierarchical model + coverage (DONE)
+- `src/aptrunc/bayes.py` + `aptrunc bayes` + `docs/BAYES_MODEL.md`. A partial-pooling
+  hierarchical normal model (parents share a population: y_g ~ N(theta_g, sigma_g^2),
+  theta_g ~ N(mu, tau^2), tau^2 ~ InvGamma(1,1)) with a numpy-only vectorized Gibbs
+  sampler. SYNTHETIC only; no real label.
+- **Bayesian coverage (for the final report):** over 400 synthetic datasets (8 parents,
+  heterogeneous sigma), the theta_g credible intervals are calibrated — empirical coverage
+  50.3% / 80.1% / 90.3% / 94.8% at nominal 50/80/90/95%. mu coverage is close but slightly
+  low at high levels (87.0% at 90%, 93.8% at 95%) with only 8 groups (the quantity most
+  sensitive to the tau^2 prior) — reported honestly.
+- Partial pooling shown: high-sigma parents' noisy estimates shrink more strongly toward
+  the shared mean than low-sigma parents — the right behaviour for this project's regime
+  (few parents, noisy effects).
+- Tests (tests/test_bayes.py = 6): Gibbs shapes + low-noise sanity; credible-interval
+  ordering + self-coverage; theta coverage near nominal (0.9 within 0.05); deterministic;
+  shrinkage increases with sigma; committed doc has model + coverage + disclaimer + no
+  overclaim. Full suite 302 + 6 = **308**; overclaim clean.
+
 ## D3 — exploratory affinity-fold predictor (SYNTHETIC) (DONE)
 - `src/aptrunc/affinity_fold.py` + `aptrunc affinity-fold` (`--parent` / `--all`) +
   `docs/AFFINITY_FOLD.md` + **`PREREG_ADDENDUM_DRAFT.md`** (new draft file; PREREG.md

@@ -419,6 +419,12 @@ def main(argv=None):
     va.add_argument("--config", default="config.yaml")
     va.add_argument("--data-dir", default="data")
 
+    bay = sub.add_parser(
+        "bayes",
+        help="Bayesian hierarchical model + SYNTHETIC coverage check (no real labels)",
+    )
+    bay.add_argument("--out-doc", default="docs/BAYES_MODEL.md")
+
     af = sub.add_parser(
         "affinity-fold",
         help="EXPLORATORY affinity-fold predictor on SYNTHETIC labels (no real Kd)",
@@ -547,6 +553,12 @@ def main(argv=None):
         seq, name, kind = load_parent_seq(args.parent, args.data_dir)
         print(json.dumps({"parent_id": args.parent,
                           **variance.analyze_sequence(seq, kind, cfg)}, indent=2))
+        return
+    if args.cmd == "bayes":
+        from . import bayes
+
+        path = bayes.generate_report(args.out_doc)
+        print(f"wrote {path}")
         return
     if args.cmd == "affinity-fold":
         from . import affinity_fold
