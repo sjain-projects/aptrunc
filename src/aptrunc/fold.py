@@ -83,14 +83,15 @@ def _load_params(kind: str) -> str:
 def _positional_entropy(bpp: np.ndarray, p_unpaired: np.ndarray) -> np.ndarray:
     """Per-position Shannon entropy (bits) of the distribution over
     {each partner j} U {unpaired}. 0 = one definite state; higher = the ensemble
-    is uncertain about that position. Diagnostic only (CONTEXT 5.4)."""
-    n = bpp.shape[0]
-    ent = np.zeros(n)
-    for i in range(n):
-        probs = np.concatenate([bpp[i], [p_unpaired[i]]])
-        probs = probs[probs > 0]
-        ent[i] = float(-(probs * np.log2(probs)).sum())
-    return ent
+    is uncertain about that position. Diagnostic only (CONTEXT 5.4).
+
+    Vectorized form of -Sum p*log2(p) with the convention 0*log2(0)=0; equals the
+    old per-position loop to floating-point round-off (Task 3). The diagonal of
+    bpp is 0 and contributes 0."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        lp = np.where(bpp > 0, bpp * np.log2(bpp), 0.0)
+        lu = np.where(p_unpaired > 0, p_unpaired * np.log2(p_unpaired), 0.0)
+    return -(lp.sum(axis=1) + lu)
 
 
 def _disk_key(kind, seq, temperature, salt) -> str:

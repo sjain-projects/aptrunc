@@ -22,6 +22,23 @@
   pyproject `[dev]`) for Task 2 property tests. Not a runtime dependency; the property
   tests also guard with `importorskip`, and CI installs requirements.txt so it is present.
 
+## Task 3 — numerical and computational analysis (DONE)
+- Vectorized `fold._positional_entropy` (was an O(n^2) per-position Python loop called on
+  every fold). **BYTE-IDENTICAL pipeline outputs:** `make verify` CAP/BP60 CSV hashes are
+  unchanged (7ca2…/ecc1…/159c…/a579… and c09f…/f5b0…/b627…/a0d4…); a test asserts the
+  vectorized entropy equals the old loop to 1e-12.
+- src/aptrunc/complexity.py + docs/COMPLEXITY.md (measured): runtime ~ **n^3.44** and ~
+  **candidates^1.03** over n=20..80 (candidates Theta(n^2)); 4-worker speedup **2.89x**;
+  warm on-disk cache **15.1x**. Profiled hotspot = ViennaRNA folding (C). Numerics:
+  n=300 pf stays finite (bpp row-sum max 0.990 via `exp_params_rescale`), float32-vs-
+  float64 D delta 1.4e-9, normalization ties -> all-zero D_norm (no divide-by-zero).
+- Decision: the only clear Python inefficiency safe to fix without changing outputs was
+  the entropy loop (a diagnostic, not in the hashed CSVs); vectorized + verified. Folding
+  itself is C and already scaled; left unchanged.
+- Tests (tests/test_numerics.py = 4): long-seq pf finite/bounded; float32≈float64 D;
+  normalization ties (minmax + zscore); entropy vectorization vs reference loop.
+  Full suite **207**.
+
 ## Task 2 — exactness validation vs exhaustive enumeration (DONE)
 - `src/aptrunc/exact_enum.py`: an INDEPENDENT enumerator of all nested canonical (incl.
   GU/GT wobble) structures with min hairpin TURN=3 for short sequences; exact Boltzmann
