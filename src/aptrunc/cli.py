@@ -311,7 +311,28 @@ def main(argv=None):
     sg.add_argument("--out", default="results/screen")
     sg.add_argument("--quiet", action="store_true", help="suppress the progress bar")
 
+    ui = sub.add_parser(
+        "ut-ingest",
+        help="ingest the UTexas workbook into a label-blind clean CSV (no affinities)",
+    )
+    ui.add_argument(
+        "--workbook",
+        default="data/ut/raw/UTexas Aptamer Database dataset_Sept2023.xlsx",
+    )
+    ui.add_argument("--aptadb", default=None,
+                    help="AptaDB CSV directory; writes docs/APTADB_SCHEMA.md (schema only)")
+    ui.add_argument("--out-clean", default="data/ut/ut_aptamers_clean.csv")
+    ui.add_argument("--out-sealed", default="data/ut/sealed/ut_affinity_sealed.csv")
+
     args = ap.parse_args(argv)
+    if args.cmd == "ut-ingest":
+        from . import ut_ingest
+
+        summary = ut_ingest.ingest(
+            args.workbook, args.out_clean, args.out_sealed, aptadb_dir=args.aptadb
+        )
+        print(json.dumps(summary, indent=2))
+        return
     if args.cmd == "validate-data":
         from . import validate_data
 

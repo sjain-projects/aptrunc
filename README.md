@@ -106,5 +106,14 @@ RaptScore, APTAMD, Cho et al. 2025).
 full test suite. Everything is seeded (seed 20261031); ViennaRNA 2.7.2 is pinned.
 Real-benchmark evaluation (`evaluate.py`) is gated until `PREREG.md` is frozen.
 
+## Data acknowledgment
+Lead mining uses the **UTexas Aptamer Database** dataset (September 2023), by the
+Ellington lab, under **CC BY 3.0 US** (Zenodo DOI
+[10.5281/zenodo.8264921](https://doi.org/10.5281/zenodo.8264921)). aptrunc uses it
+label-blind: only sequences, coordinates, and provenance enter the tracked clean file
+(`data/ut/ut_aptamers_clean.csv`); affinity values are sealed and never used for
+selection, screening, ranking, or tuning. AptaDB (private, all rights reserved) is never
+redistributed — only aggregate counts and schema appear in tracked files.
+
 ## License
 MIT (see `LICENSE`). Authors: Samvar Jain, Lalith Polavarapu.

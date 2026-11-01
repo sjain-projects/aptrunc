@@ -15,3 +15,9 @@ keywords:
   - RNA secondary structure
   - ViennaRNA
   - total variation distance
+references:
+  - type: data
+    title: "UTexas Aptamer Database dataset (September 2023)"
+    doi: 10.5281/zenodo.8264921
+    license: CC-BY-3.0-US
+    notes: "Used label-blind (coordinates/sequences only; affinities sealed). CC BY 3.0 US."

@@ -11,3 +11,13 @@ __pycache__/
 results/
 figures/
 .fold_cache/
+
+# macOS junk
+.DS_Store
+
+# Private / sealed data: AptaDB (all rights reserved) and any affinity-bearing files.
+# The label-blind clean CSV (data/ut/ut_aptamers_clean.csv) IS tracked; raw + sealed
+# (which carry affinity values) are not.
+data/private/
+data/ut/raw/
+data/ut/sealed/

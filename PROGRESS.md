@@ -3,6 +3,56 @@
 > Running log kept by the build agent. Newest status at the top; milestone
 > detail below in order. Uses the venv's `python3` throughout. Branch: `kiro-build`.
 
+# ===== BUILD-OUT PASS (Nov 1, 2026): data pipeline + practical + learning =====
+
+> UTexas/AptaDB lead pipeline, iGEM package, practical core features, and
+> synthetic-data mathematics/learning. Branch `main`; `.venv/bin/python3`. No UI. No real
+> affinity values / benchmark labels used for any selection, ranking, fitting, or power.
+
+<!-- BUILDOUT_FINAL_REPORT: filled in Phase E -->
+
+## PREFLIGHT (build-out)
+- Branch `main`; baseline tests **221**; UTexas workbook md5 OK (39e4838d14d7837be021f24daa87021d).
+- sha256 (unchanged at end): variants 74487bd2…, parents 2957adf5…, config 6ca19c1f…, PREREG 06b7be3f….
+- Deps added, pinned in requirements.txt + pyproject + requirements-lock.txt:
+  `openpyxl==3.1.5`, `scikit-learn==1.9.1`.
+- UTexas acknowledged (CC BY 3.0 US, Zenodo 10.5281/zenodo.8264921) in README + CITATION.cff.
+
+## INVENTORY (existing vs new)
+- Existing CLI: run/report/figures/validate-data/dryrun/disagree/screen. Existing modules
+  REUSED (not reimplemented): fold, score, select, pipeline, disagree, pair_information,
+  screen, robustness, exact_enum, stats_validation, retention, powerstudy_rule, preregeval,
+  diagnostics, evaluate(gated). Existing docs: MATH, PAIR_INFORMATION, DISAGREEMENT,
+  ABLATIONS, ROBUSTNESS, POWER_STUDY, EXACTNESS, COMPLEXITY, STATS_VALIDATION,
+  PARENT_SELECTION, REPRODUCE, ARCHITECTURE.
+- None of the build-out features (ut-*, igem-package, check, consensus, melting, plan,
+  batch, constraints, KL/JS/Pinsker, variance decomposition, affinity-fold predictor,
+  Bayesian eval, constrained learning) existed, so nothing was skipped.
+
+## Decisions (build-out; newest first)
+- Clean CSV `data/ut/ut_aptamers_clean.csv` is TRACKED and includes UTexas sequences
+  (CC BY; sequences are not affinities) plus `has_numeric_kd`/`censoring` only. Affinity
+  VALUES go to `data/ut/sealed/` (gitignored) behind `is_prereg_frozen`. raw + sealed dirs
+  gitignored; `.DS_Store` gitignored.
+- `post_selex` + `additional_info` curator free-text ARE kept in the clean CSV because
+  Route-B mining needs the truncat|minimal|minimum|shorten keywords. They are curator
+  notes used only for keyword matching, never as affinity for selection/ranking (HARD
+  LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
+- `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
+
+## A1 — UTexas ingestion (DONE)
+- `aptrunc ut-ingest [--aptadb DIR]` (src/aptrunc/ut_ingest.py): md5 guard (fails loudly);
+  sequence parsing (strip 5'/3' labels/whitespace, uppercase, flag non-ACGTU → excluded
+  from mining); length-vs-reported check; label-blind clean CSV; sealed affinity file +
+  `load_sealed_affinities` gated on `is_prereg_frozen`; aggregate ingest report;
+  docs/APTADB_SCHEMA.md (file + column names + row counts only — no AptaDB rows).
+- Counts: 1902 rows; **940 mineable**, 407 empty, 555 modified-excluded; 1112 numeric-Kd
+  (existence only), 26 censored. Clean CSV has NO affinity column; `censoring` ∈ {<,>,~,''}.
+- Tests (tests/test_ut_ingest.py = 9): parse/censoring/kind units; md5 guard rejects a
+  wrong file; sealed loader refuses while unfrozen; clean CSV has no affinity cols +
+  regression counts (1902/940/1112); `data/private/` is untracked (HARD LIMIT 2); full
+  end-to-end ingest when the workbook is present. Full suite 221 + 9 = 230.
+
 # ======== CREDIBILITY PASS (Nov 1, 2026): core-model scientific review ========
 
 > Scientific-credibility pass on the core disruption model: formal spec, exact-
