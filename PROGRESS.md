@@ -40,6 +40,21 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## D2 — variance decomposition (DONE)
+- `src/aptrunc/variance.py` + `aptrunc variance` (`--parent` / `--all`) +
+  `docs/VARIANCE_DECOMPOSITION.md`. Scores every terminal candidate at 25/30/37/42 C and
+  splits the total sum of squares of ensemble D EXACTLY into candidate + temperature +
+  interaction (balanced two-way ANOVA, one obs/cell). Reuses the C3 scoring; reads no label.
+- **Result (for the final report):** the score's variation is overwhelmingly real
+  candidate differences — CAP 96.0% candidate / 0.2% temperature / 3.8% interaction; BP60
+  97.4% / 0.5% / 2.1%; KAN 96.8% / 0.4% / 2.8% (reconstruction error 0.0). Temperature is a
+  tiny main effect; the 2-4% interaction is exactly what reorders the shortlist across
+  temperatures (ties directly to the C3 consensus overlap < 1).
+- Tests (tests/test_variance.py = 6): exact split + fractions sum to 1; pure
+  candidate/temperature/interaction matrices give 100% to the right term; toy integration
+  (candidate signal dominates, exact reconstruction); committed doc has parents + reading +
+  no overclaim. Full suite 290 + 6 = **296**; overclaim clean.
+
 ## D1 — divergences + Pinsker (DONE)
 - `src/aptrunc/divergence.py` + `aptrunc divergence` + `docs/DIVERGENCES.md` (+ a static
   Section 10 added to docs/MATH.md pointing to it). Adds, on the SAME per-position

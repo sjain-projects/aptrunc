@@ -409,6 +409,16 @@ def main(argv=None):
     dv.add_argument("--data-dir", default="data")
     dv.add_argument("--out-doc", default="docs/DIVERGENCES.md")
 
+    va = sub.add_parser(
+        "variance",
+        help="variance decomposition of D over candidate x temperature (no labels)",
+    )
+    va.add_argument("--parent", help="parent_id in data/parents.csv")
+    va.add_argument("--all", action="store_true",
+                    help="run CAP, BP60, KAN and (re)write docs/VARIANCE_DECOMPOSITION.md")
+    va.add_argument("--config", default="config.yaml")
+    va.add_argument("--data-dir", default="data")
+
     pp = sub.add_parser(
         "power-projection",
         help="project the PREREG rule's power vs number of parents (SYNTHETIC labels)",
@@ -512,6 +522,21 @@ def main(argv=None):
 
         path = divergence.generate_report(args.config, args.data_dir, args.out_doc)
         print(f"wrote {path}")
+        return
+    if args.cmd == "variance":
+        from . import variance
+        from .pair_information import load_parent_seq
+
+        if args.all:
+            path = variance.generate_report(args.config, args.data_dir)
+            print(f"wrote {path}")
+            return
+        if not args.parent:
+            raise SystemExit("provide --parent or --all")
+        cfg = load_config(args.config)
+        seq, name, kind = load_parent_seq(args.parent, args.data_dir)
+        print(json.dumps({"parent_id": args.parent,
+                          **variance.analyze_sequence(seq, kind, cfg)}, indent=2))
         return
     if args.cmd == "power-projection":
         from . import power_projection as ppmod
