@@ -7,6 +7,7 @@ demonstrate binding. Real-label evaluation is locked unless PREREG is frozen.
 """
 
 import io
+import json
 import tempfile
 from pathlib import Path
 
@@ -84,6 +85,49 @@ def _bpp_heatmap(bpp, title):
     fig.colorbar(im, ax=ax, label="base-pair probability")
     fig.tight_layout()
     return fig
+
+
+def _render_robustness_panel(label):
+    """Explore-page Robustness section (Task 5): read the saved docs/robustness.json
+    and show a compact table for the chosen benchmark parent. Computed offline by
+    `python -m aptrunc.robustness`, so the UI only reads it."""
+    if label in ("toy DNA", "toy RNA"):
+        return  # the robustness grid is computed for the benchmark parents only
+    rob_path = ROOT / "docs" / "robustness.json"
+    st.subheader("Robustness (saved results)")
+    if not rob_path.exists():
+        st.caption(
+            "Robustness results not found. Generate with "
+            "`python -m aptrunc.robustness`."
+        )
+        return
+    r = json.loads(rob_path.read_text()).get("parents", {}).get(label)
+    if not r:
+        st.caption(f"No saved robustness results for {label}.")
+        return
+    b = r["baseline"]
+    st.caption(
+        f"How stable the shortlist and knee are when folding conditions change "
+        f"(not tuned for stability). Baseline {b['setting']}: leading "
+        f"{b['knee_loc'][0]}-{b['knee_loc'][1]}, prominence {b['prominence']:.3f}, "
+        f"headline {b['headline']:.4f}. top5_overlap = fraction of the baseline top-5 "
+        "that survives; knee_shift_nt = how far the leading candidate moves."
+    )
+    st.dataframe(
+        pd.DataFrame(
+            [
+                {
+                    "axis": c["axis"],
+                    "setting": c["setting"],
+                    "top5_overlap": c["top5_overlap"],
+                    "knee_shift_nt": c["knee_shift_nt"],
+                    "has_knee": c["has_knee"],
+                    "headline": c["headline"],
+                }
+                for c in r["conditions"]
+            ]
+        )
+    )
 
 
 st.set_page_config(page_title="aptrunc", layout="wide")

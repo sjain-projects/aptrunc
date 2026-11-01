@@ -101,6 +101,14 @@ def test_app_screen_page_example():
     assert len(at.dataframe) >= 1  # ranked table
 
 
+def test_app_explore_robustness_panel_cap():
+    at = _app(timeout=300)
+    at.radio[0].set_value("Explore").run()
+    at.selectbox[0].set_value("CAP").run()  # robustness panel reads docs/robustness.json
+    assert not at.exception
+    assert len(at.dataframe) >= 2  # shortlist + saved robustness table
+
+
 # --------------------------- UI == CLI parity -------------------------
 def test_ui_and_cli_identical_shortlist(tmp_path):
     cfg = load_config(CFG)

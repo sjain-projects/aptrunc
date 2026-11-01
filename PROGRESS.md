@@ -39,6 +39,26 @@
   only parent_id/name/kind/length/sequence (+ primer boundaries) and variant
   start/end coordinates.
 
+## Task 5 — robustness of the scoring (label-free) (DONE)
+- `src/aptrunc/robustness.py` re-scores the SAME candidates under varied folding
+  conditions vs the 37 C / DNA_Mathews2004 baseline, reusing the pipeline. The DNA
+  param-set axis is handled by temporarily swapping `fold._PARAM_SETTERS` + clearing the
+  cache around a SERIAL run (no fold.py edits, no cache collisions, no reimplementation).
+- Axes: temperature {25,30,37,42}; DNA param sets = every DNA loader ViennaRNA exposes
+  (Mathews2004 + Mathews1999; logged as the only two available); salt {0.15,1.0} M
+  (md.salt supported). Reports top-5 shortlist overlap vs baseline, knee location +
+  shift (nt), has_knee, prominence, headline disagreement. **No setting tuned.**
+- docs/ROBUSTNESS.md + docs/robustness.json (real numbers): CAP top5 overlap 0.00-1.00,
+  knee shift <=8 nt; BP60 0.20-1.00, knee shift <=2 nt (stable); KAN 0.00-1.00, knee
+  jumps 63 nt under Mathews1999. Honest reading: temperature / param-set / salt can move
+  the shortlist materially, so a single-condition result is a caveat, not a fixed answer.
+- Explore page gained a "Robustness (saved results)" section that READS
+  docs/robustness.json (the UI never recomputes it).
+- Tests (tests/test_robustness.py = 3 + 1 app): param sets include the baseline;
+  `_param_override` changes then restores the recorded param set; `analyze_sequence` on
+  the toy restores globals and yields overlaps/headlines in range with temperature +
+  param_set axes present; the Explore panel renders the saved table. Full suite **187**.
+
 ## Task 4 — interactive UI (DONE)
 - app.py extended from 3 to 7 pages (sidebar): **Home** (default), **Run** (kept),
   **Explore**, **Disagreement**, **Screen**, **Evaluation (dry run)** (kept), **PREREG
