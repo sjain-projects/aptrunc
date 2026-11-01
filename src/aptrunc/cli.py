@@ -419,6 +419,14 @@ def main(argv=None):
     dv.add_argument("--data-dir", default="data")
     dv.add_argument("--out-doc", default="docs/DIVERGENCES.md")
 
+    ws = sub.add_parser(
+        "wasserstein",
+        help="EXPLORATORY Wasserstein 'stretch' lens vs the TVD score (no labels)",
+    )
+    ws.add_argument("--config", default="config.yaml")
+    ws.add_argument("--data-dir", default="data")
+    ws.add_argument("--out-doc", default="docs/WASSERSTEIN.md")
+
     va = sub.add_parser(
         "variance",
         help="variance decomposition of D over candidate x temperature (no labels)",
@@ -569,6 +577,12 @@ def main(argv=None):
         from . import divergence
 
         path = divergence.generate_report(args.config, args.data_dir, args.out_doc)
+        print(f"wrote {path}")
+        return
+    if args.cmd == "wasserstein":
+        from . import wasserstein
+
+        path = wasserstein.generate_report(args.config, args.data_dir, args.out_doc)
         print(f"wrote {path}")
         return
     if args.cmd == "variance":

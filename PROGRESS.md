@@ -68,6 +68,21 @@
   constraints key, `--max-length` shrinks the set). Full suite 314 + 8 = **322**; overclaim
   clean; `make verify` PASS.
 
+## D6 — Wasserstein 'stretch' lens (EXPLORATORY) (DONE)
+- `src/aptrunc/wasserstein.py` + `aptrunc wasserstein` + `docs/WASSERSTEIN.md`. An
+  exploratory 1-Wasserstein (earth-mover) companion to the TVD disruption score: it charges
+  for HOW FAR pairing mass moves along the sequence (mass on the genomic line, unpaired at
+  self, deleted partners must move at a cost = genomic distance), averaged over retained
+  positions and normalized by (n-1) to [0,1]. Label-free; not part of PREREG.
+- Distinct lens: headline disagreement vs TVD ranking is 0.191 (CAP) / 0.153 (BP60) over
+  all candidates — it penalizes long-range rearrangements TVD cannot see. D_wass range
+  0.002-0.205 (CAP) / 0.005-0.316 (BP60). Offered for context only (like the retention
+  estimator in MATH §9); no label, no binding claim.
+- Tests (tests/test_wasserstein.py = 5): position_w1 line distance (move mass 2 → W1 2);
+  parent-vs-itself = 0; mass rows sum to 1 + D_wass in [0,1]; compare-on-toy distinct lens;
+  committed doc EXPLORATORY + parents + no overclaim. Full suite 327 + 5 = **332**;
+  overclaim clean.
+
 ## D5 — constrained learning + learning curves (DONE)
 - `src/aptrunc/ml_design.py` + `aptrunc ml-design` + `docs/ML_DESIGN.md` +
   `docs/DATA_REQUIREMENTS.md` + **`ML_PREREG_ADDENDUM_DRAFT.md`** (new draft; PREREG.md
