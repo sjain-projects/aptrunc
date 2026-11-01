@@ -22,6 +22,24 @@
   pyproject `[dev]`) for Task 2 property tests. Not a runtime dependency; the property
   tests also guard with `importorskip`, and CI installs requirements.txt so it is present.
 
+## Task 5 — label-free ablations of design choices (DONE)
+- `src/aptrunc/ablations.py` + docs/ABLATIONS.md: ensemble top-5 shortlist overlap and knee
+  shift vs the baseline (min-max, lumped DELETED, config tie-break, 37 C / Mathews2004) on
+  CAP/BP60/KAN. **Nothing tuned.**
+- Findings (real numbers): tie-break `[.,end]` vs `[.,start]` overlap 1.00 / knee 0 (only
+  reshuffles ties); boundary window is diagnostic-only -> 1.00 / 0 by construction; z-score
+  normalization moves a lot (CAP knee +58 nt, KAN +98); **excluding deleted partners
+  (renormalize) vs lumping moves a lot** (CAP overlap 0.20 / knee +75; KAN overlap 0.20 /
+  knee +159, knee flips to none) -> the deleted-handling choice is material; temperature
+  25 C and parameter-set Mathews1999 read from robustness.json (also material).
+- Decision: boundary-window and tie-break do not enter D or the frontier geometry, so
+  their shortlist/knee effect is reported structurally (1.0 / 0); the exclude-deleted
+  variant is an ALTERNATIVE aggregation implemented only in ablations.py (score.py is
+  unchanged).
+- Tests (tests/test_ablations.py = 3): helper math; ablate_sequence on the toy returns
+  in-range rows for all method axes; exclude-vs-lump differs for >=1 candidate. Full
+  suite **215**.
+
 ## Task 4 — statistical-machinery verification (simulation) (DONE)
 - `src/aptrunc/stats_validation.py` simulates 2 parents x 10 variants (5 successes each)
   with synthetic ensemble/MFE scores and runs the ACTUAL PREREG machinery (`preregeval`
