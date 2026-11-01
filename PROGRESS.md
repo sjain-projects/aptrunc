@@ -40,6 +40,26 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## D1 — divergences + Pinsker (DONE)
+- `src/aptrunc/divergence.py` + `aptrunc divergence` + `docs/DIVERGENCES.md` (+ a static
+  Section 10 added to docs/MATH.md pointing to it). Adds, on the SAME per-position
+  distributions that define D (score.py), the Jensen-Shannon divergence (bits, symmetric,
+  bounded [0,1]) and the KL divergence (nats), plus a numerical Pinsker check. Diagnostic
+  only; does NOT change the primary score; reads no label.
+- Mathematical finding: `KL(parent || candidate)` is **+infinity exactly when the
+  truncation deletes parent pairing mass** (candidate puts 0 on the DELETED category) — the
+  generic case — so KL is unusable as a score; the bounded JSD is the companion. Pinsker
+  (TVD <= sqrt(KL/2)) is verified on epsilon-smoothed distributions and holds with slack at
+  every position. `tvd_rows` reproduces `score._tvd_core` (D_tvd for CAP's leading = 0.0819,
+  matching its D_raw).
+- Benchmark (leading truncation): CAP D_tvd 0.0819 / D_JS 0.0340 bits; BP60 0.0257 / 0.0050;
+  KAN 0.0888 / 0.0298; KL +inf for all three (17/22/18 positions with deleted mass);
+  Pinsker holds for all.
+- Tests (tests/test_divergence.py = 7): TVD equals score._tvd_core; rows are proper
+  distributions; JSD symmetric + in [0,1]; parent-vs-itself = 0; KL +inf iff deleted mass;
+  Pinsker holds + bounds; committed doc has Pinsker/JS + parents + no overclaim. Full suite
+  283 + 7 = **290**; overclaim clean.
+
 ## C5 — wet-lab plan + frozen predictions (DONE)
 - `src/aptrunc/plan.py` + `aptrunc plan` (`--parent` / `--sequence` / `--all`). Turns the
   label-free shortlist into a testable plan: per parent it writes **plan.csv** (rank, kept

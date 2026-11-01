@@ -259,3 +259,29 @@ with each other). It is therefore a genuinely distinct lens, not a near-duplicat
 primary score. Because it is exploratory and uses no labels, this says nothing about which
 (if any) score tracks binding; it only characterizes the estimators. Regenerate the table
 with `retention.compare_disagreement`.
+
+---
+
+## 10. Divergences on the same distributions, and Pinsker (Task D1)
+
+> Companion to Section 4; diagnostic only, not a new score. Full derivation and the
+> computed benchmark numbers are in `docs/DIVERGENCES.md` (`src/aptrunc/divergence.py`).
+
+The per-position distributions `Q^p_k` (parent) and `Q^c_k` (candidate) of Section 4 admit
+divergences other than TVD:
+
+- **Jensen-Shannon divergence** `JSD = ½·KL(P‖M) + ½·KL(Q‖M)`, `M = (P+Q)/2`, in bits. It
+  is symmetric, always finite, and bounded in `[0,1]`; `D_JS = mean_k JSD_k` is a bounded
+  companion to `D = mean_k TVD_k`.
+- **Kullback-Leibler** `KL(Q^p_k ‖ Q^c_k)` (nats) is `+∞` **exactly when the candidate
+  deletes parent pairing mass** — the candidate assigns probability 0 to the `DELETED`
+  category while the parent assigns it positive mass. That is the generic case for a
+  truncation, so KL is not usable as a score; JSD is the bounded replacement.
+- **Pinsker.** `KL(P‖Q) ≥ 2·TVD(P,Q)²`, i.e. `TVD ≤ sqrt(KL/2)`. Because the raw KL is
+  `+∞` whenever mass is deleted, `divergence.pinsker_check` verifies Pinsker on
+  `ε`-smoothed distributions (where KL is finite); it holds at every position with slack
+  on CAP, BP60 and KAN.
+
+*Checked by* `tests/test_divergence.py` (TVD equals `score._tvd_core`; rows are proper
+distributions; JSD symmetric and in `[0,1]`; KL is `+∞` iff deleted mass > 0; Pinsker holds
+on smoothed distributions).

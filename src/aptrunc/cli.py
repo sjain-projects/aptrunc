@@ -401,6 +401,14 @@ def main(argv=None):
     ml.add_argument("--config", default="config.yaml")
     ml.add_argument("--data-dir", default="data")
 
+    dv = sub.add_parser(
+        "divergence",
+        help="KL/JS divergences + Pinsker on the disruption distributions (no labels)",
+    )
+    dv.add_argument("--config", default="config.yaml")
+    dv.add_argument("--data-dir", default="data")
+    dv.add_argument("--out-doc", default="docs/DIVERGENCES.md")
+
     pp = sub.add_parser(
         "power-projection",
         help="project the PREREG rule's power vs number of parents (SYNTHETIC labels)",
@@ -498,6 +506,12 @@ def main(argv=None):
         summary = plan_mod.build_plan(seq, name, pid, kind, cfg, args.config,
                                       args.diagnostics, outdir, size=args.size)
         print(json.dumps(summary, indent=2))
+        return
+    if args.cmd == "divergence":
+        from . import divergence
+
+        path = divergence.generate_report(args.config, args.data_dir, args.out_doc)
+        print(f"wrote {path}")
         return
     if args.cmd == "power-projection":
         from . import power_projection as ppmod
