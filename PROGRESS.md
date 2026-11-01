@@ -40,6 +40,41 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## D3 — exploratory affinity-fold predictor (SYNTHETIC) (DONE)
+- `src/aptrunc/affinity_fold.py` + `aptrunc affinity-fold` (`--parent` / `--all`) +
+  `docs/AFFINITY_FOLD.md` + **`PREREG_ADDENDUM_DRAFT.md`** (new draft file; PREREG.md
+  untouched). EXPLORATORY, not part of the PREREG method.
+- Features are label-free fold features (length reduction, ensemble/MFE predicted shape
+  change, their gap) from the pipeline. Labels are **SYNTHETIC** (a known linear function of
+  standardized features + Gaussian noise); **no real Kd is read**. An OLS predictor is fit
+  on a 70% train split and evaluated held-out.
+- Synthetic recovery behaves correctly (held-out): CAP R2 0.965→0.632→0.099 and Spearman
+  0.978→0.782→0.305 as noise rises 0.25→1→4; coefficient recovery ~1.0 at low noise. This
+  shows the fitting MACHINERY works on synthetic data and collapses under noise; it is not
+  evidence about real aptamers.
+- `PREREG_ADDENDUM_DRAFT.md` proposes the future real-label protocol (fixed label-free
+  features; leave-one-PARENT-out CV; held-out Spearman + bootstrap; real labels read ONLY at
+  evaluation, never for selection/tuning; predictions frozen first). Marked DRAFT / NOT
+  FROZEN / NOT part of current pre-registration.
+- Tests (tests/test_affinity_fold.py = 6): low-noise recovery vs high-noise collapse;
+  deterministic fit; label-free feature table; demo structure; draft markers + synthetic
+  disclaimer; committed doc + draft EXPLORATORY/clean. Full suite 296 + 6 = **302**;
+  overclaim clean.
+
+> NOTE (pre-existing flaky test, surfaced this pass, NOT caused by the build-out): during
+> D3's full-suite run, the hypothesis property test
+> `test_exact_enum.py::test_small_sequences_match_enumeration_property` drew the short RNA
+> `GGCAAAAGC` and failed (bpp error 5.1e-3 > its 2e-3 tolerance). Root cause (verified):
+> ViennaRNA's default `dangles=2` partition function is NOT an exact Boltzmann sum over
+> discrete structures — at `dangles=0` the enumeration matches the pf to 3.7e-9, but at
+> `dangles=2` the bpp differs by up to ~5e-3 for ~0.3% of short sequences. This is
+> independent of the build-out (score.py/fold.py/exact_enum.py were never modified this
+> pass) and passed all 13 earlier full-suite runs. I did NOT weaken the test or its
+> tolerance, and did NOT change the pipeline's folding; I only cleared the untracked local
+> `.hypothesis` example cache to restore the pre-session state. Recommendation for the
+> authors: validate the pf cross-check at `dangles=0` (where it is exact) or widen/annotate
+> the property-test tolerance deliberately with the dangles-model rationale.
+
 ## D2 — variance decomposition (DONE)
 - `src/aptrunc/variance.py` + `aptrunc variance` (`--parent` / `--all`) +
   `docs/VARIANCE_DECOMPOSITION.md`. Scores every terminal candidate at 25/30/37/42 C and

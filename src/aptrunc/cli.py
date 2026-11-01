@@ -419,6 +419,16 @@ def main(argv=None):
     va.add_argument("--config", default="config.yaml")
     va.add_argument("--data-dir", default="data")
 
+    af = sub.add_parser(
+        "affinity-fold",
+        help="EXPLORATORY affinity-fold predictor on SYNTHETIC labels (no real Kd)",
+    )
+    af.add_argument("--parent", help="parent_id in data/parents.csv")
+    af.add_argument("--all", action="store_true",
+                    help="write docs/AFFINITY_FOLD.md + PREREG_ADDENDUM_DRAFT.md")
+    af.add_argument("--config", default="config.yaml")
+    af.add_argument("--data-dir", default="data")
+
     pp = sub.add_parser(
         "power-projection",
         help="project the PREREG rule's power vs number of parents (SYNTHETIC labels)",
@@ -537,6 +547,21 @@ def main(argv=None):
         seq, name, kind = load_parent_seq(args.parent, args.data_dir)
         print(json.dumps({"parent_id": args.parent,
                           **variance.analyze_sequence(seq, kind, cfg)}, indent=2))
+        return
+    if args.cmd == "affinity-fold":
+        from . import affinity_fold
+        from .pair_information import load_parent_seq
+
+        if args.all:
+            path = affinity_fold.generate_report(args.config, args.data_dir)
+            print(f"wrote {path} and PREREG_ADDENDUM_DRAFT.md")
+            return
+        if not args.parent:
+            raise SystemExit("provide --parent or --all")
+        cfg = load_config(args.config)
+        seq, name, kind = load_parent_seq(args.parent, args.data_dir)
+        print(json.dumps({"parent_id": args.parent,
+                          **affinity_fold.demo(cfg, seq, kind)}, indent=2))
         return
     if args.cmd == "power-projection":
         from . import power_projection as ppmod
