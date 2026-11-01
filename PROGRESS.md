@@ -40,6 +40,27 @@
   LIMIT 1 is about USING affinity to select, which never happens). Flagged for authors.
 - `kind` = DNA if the type name contains 'DNA' else RNA (for folding); DNA/RNA never mixed.
 
+## D5 — constrained learning + learning curves (DONE)
+- `src/aptrunc/ml_design.py` + `aptrunc ml-design` + `docs/ML_DESIGN.md` +
+  `docs/DATA_REQUIREMENTS.md` + **`ML_PREREG_ADDENDUM_DRAFT.md`** (new draft; PREREG.md
+  untouched). EXPLORATORY; SYNTHETIC labels only; no real Kd.
+- Encodes domain knowledge (lower predicted shape change = predicted better → log
+  fold-change monotone non-decreasing in the shape-change features) as
+  `monotonic_cst=[1,1,0,0]` on scikit-learn `HistGradientBoostingRegressor`, and compares
+  its learning curve to the unconstrained model on synthetic monotone data.
+- **Learning-curve conclusions (for the final report):** on CAP features with a synthetic
+  monotone target (noise 1.0), the monotone constraint helps most when data are scarce —
+  held-out R2 gain monotone−unconstrained is +0.065 at train size 20, shrinking to +0.007
+  at 320 (Spearman 0.575→0.623 at n=20); both curves rise and plateau. The monotone prior
+  acts as regularization in the small-sample regime, exactly this project's situation.
+- `docs/DATA_REQUIREMENTS.md` (parents, variants, measurement quality, label hygiene,
+  leave-one-parent-out) + `ML_PREREG_ADDENDUM_DRAFT.md` (fixed features + constrained model
+  + CV protocol + guardrails; DRAFT / NOT FROZEN).
+- Tests (tests/test_ml_design.py = 6): model constraints set correctly; learning curve
+  rises + bounded; monotone helps-or-ties at small n; deterministic; run-on-toy structure;
+  committed docs + draft clean + DRAFT marker. Full suite 308 + 6 = **314**; overclaim
+  clean (~2:16).
+
 ## D4 — Bayesian hierarchical model + coverage (DONE)
 - `src/aptrunc/bayes.py` + `aptrunc bayes` + `docs/BAYES_MODEL.md`. A partial-pooling
   hierarchical normal model (parents share a population: y_g ~ N(theta_g, sigma_g^2),

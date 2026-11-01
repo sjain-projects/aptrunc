@@ -425,6 +425,14 @@ def main(argv=None):
     )
     bay.add_argument("--out-doc", default="docs/BAYES_MODEL.md")
 
+    md = sub.add_parser(
+        "ml-design",
+        help="constrained learning + learning curves on SYNTHETIC labels (no real Kd)",
+    )
+    md.add_argument("--parent", default="CAP", help="parent_id for the demo")
+    md.add_argument("--config", default="config.yaml")
+    md.add_argument("--data-dir", default="data")
+
     af = sub.add_parser(
         "affinity-fold",
         help="EXPLORATORY affinity-fold predictor on SYNTHETIC labels (no real Kd)",
@@ -559,6 +567,12 @@ def main(argv=None):
 
         path = bayes.generate_report(args.out_doc)
         print(f"wrote {path}")
+        return
+    if args.cmd == "ml-design":
+        from . import ml_design
+
+        path = ml_design.generate_report(args.config, args.data_dir, parent=args.parent)
+        print(f"wrote {path}, docs/DATA_REQUIREMENTS.md, ML_PREREG_ADDENDUM_DRAFT.md")
         return
     if args.cmd == "affinity-fold":
         from . import affinity_fold
