@@ -19,11 +19,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_loader_validates_real_data_and_filters_status():
     parents, report = ev.load_benchmark(ROOT / "data", include_statuses=("verified",))
-    # counts from CONTEXT v2: CAP 10 terminal, BP60 11, KAN 1 terminal
+    # AChE 16 terminal (added Phase 3 from supplement), CAP 10, BP60 11, KAN 1 terminal
+    assert len(parents["ACHE"].variants) == 16
     assert len(parents["CAP"].variants) == 10
     assert len(parents["BP60"].variants) == 11
     assert len(parents["KAN"].variants) == 1
-    assert report["n_variants_kept"] == 22
+    assert report["n_variants_kept"] == 38
     # 6 KAN figure-only variants excluded by status
     assert report["n_variants_excluded"] == 6
     # load_benchmark raised nothing -> every kept sequence == parent[start-1:end]
