@@ -13,9 +13,23 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 from pathlib import Path
 
 import numpy as np
+
+
+def _require_exploratory(name: str) -> None:
+    """Quarantine gate (Phase 0 audit). The learned / synthetic-label modules conflict with
+    the project's hard scope limits (no ML, no learned heads, no synthetic-label training),
+    so their CLI commands refuse to run unless APTRUNC_ALLOW_EXPLORATORY=1 is set. Default
+    OFF. Nothing is deleted; see docs/AUDIT.md section 3."""
+    if os.environ.get("APTRUNC_ALLOW_EXPLORATORY") != "1":
+        raise SystemExit(
+            f"'{name}' is QUARANTINED: it uses learned / synthetic-label methods that are "
+            "out of scope for this physics-only project (see docs/AUDIT.md). To run it "
+            "anyway for exploratory purposes, set APTRUNC_ALLOW_EXPLORATORY=1."
+        )
 
 from .config import load_config, config_hash
 from .manifest import build_manifest, write_manifest
@@ -601,18 +615,21 @@ def main(argv=None):
                           **variance.analyze_sequence(seq, kind, cfg)}, indent=2))
         return
     if args.cmd == "bayes":
+        _require_exploratory("bayes")
         from . import bayes
 
         path = bayes.generate_report(args.out_doc)
         print(f"wrote {path}")
         return
     if args.cmd == "ml-design":
+        _require_exploratory("ml-design")
         from . import ml_design
 
         path = ml_design.generate_report(args.config, args.data_dir, parent=args.parent)
         print(f"wrote {path}, docs/DATA_REQUIREMENTS.md, ML_PREREG_ADDENDUM_DRAFT.md")
         return
     if args.cmd == "affinity-fold":
+        _require_exploratory("affinity-fold")
         from . import affinity_fold
         from .pair_information import load_parent_seq
 
@@ -628,6 +645,7 @@ def main(argv=None):
                           **affinity_fold.demo(cfg, seq, kind)}, indent=2))
         return
     if args.cmd == "power-projection":
+        _require_exploratory("power-projection")
         from . import power_projection as ppmod
 
         cfg = load_config(args.config)
