@@ -6,7 +6,7 @@
   "method": "ensemble predicted shape change (lower = predicted better)",
   "config_sha256": "6ca19c1fd36c37824b52b19bb5c1c0d391639b9a8f4f5f232829476815777524",
   "seed": 20261031,
-  "parent_applicability": "UNRELIABLE",
+  "parent_applicability": "OK",
   "predicted_ranking": [
     {
       "rank": 1,

@@ -32,8 +32,10 @@ def test_applicability_thrombin_unreliable_and_benchmarks_valid():
     thr = ut_screen.applicability.load_thresholds(str(ROOT / "configs/diagnostics.yaml"))
     # thrombin-binding G-quadruplex aptamer -> UNRELIABLE (G4 not modeled)
     res = applicability.check("GGTTGGTGTGGTTGG", "DNA", thr)
-    assert res["overall"] == "UNRELIABLE"
-    assert any(r["rule"] == "g_quadruplex" for r in res["rules_fired"])
+    # corrected G4 check: thrombin is a two-tetrad G4 -> soft "possible" flag (CAUTION),
+    # never auto-excluded (see Phase 1 / docs/AUDIT.md)
+    assert res["overall"] == "CAUTION"
+    assert any(r["rule"] == "g4_possible" for r in res["rules_fired"])
     # a normal sequence with no flags -> OK (cheap checks only)
     ok = applicability.check("ACGTACGACTGACTGACTGACTGACTGACTGAC", "DNA", thr)
     assert ok["overall"] in {"OK", "CAUTION"}

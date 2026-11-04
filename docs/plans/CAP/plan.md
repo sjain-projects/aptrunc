@@ -2,7 +2,7 @@
 
 > Computer predictions of folding. They do not show that a shortened aptamer binds its target.
 
-Parent: **CAP** (DNA, n=80). Parent applicability: **UNRELIABLE** (g_quadruplex). Candidates are ranked by **predicted shape change** (lower = predicted better); this is a hypothesis to TEST, not a result.
+Parent: **CAP** (DNA, n=80). Parent applicability: **OK**. Candidates are ranked by **predicted shape change** (lower = predicted better); this is a hypothesis to TEST, not a result.
 
 | rank | keep positions | length | length reduction | predicted shape change | applicability | sequence |
 |---|---|---|---|---|---|---|

@@ -63,7 +63,7 @@ def test_predictions_json_is_deterministic(tmp_path):
 def test_committed_cap_bp60_examples():
     cap = json.loads(CAP_PRED.read_text())
     assert cap["parent_id"] == "CAP"
-    assert cap["parent_applicability"] == "UNRELIABLE"   # G-quadruplex flag
+    assert cap["parent_applicability"] == "OK"           # G4 false positive corrected (Phase 1)
     assert cap["leading"]["start"] == 10 and cap["leading"]["end"] == 26
     assert cap["config_sha256"] == config_hash(CONFIG)   # provenance matches live config
     bp = json.loads(BP60_PRED.read_text())

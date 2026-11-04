@@ -30,29 +30,32 @@ def _parent_seq(pid):
     raise KeyError(pid)
 
 
-def test_g_quadruplex_detection():
-    assert ap.has_g_quadruplex("GGTTGGTGTGGTTGG")      # thrombin consensus
-    assert not ap.has_g_quadruplex(CONTROL)
+def test_g4_three_way_status():
+    # thrombin two-tetrad G4 -> possible; varied control -> none (see test_g4.py for full set)
+    assert ap.g4_status("GGTTGGTGTGGTTGG")["status"] == "possible G4, unconfirmed"
+    assert ap.g4_status(CONTROL)["status"] == "no G4 motif"
 
 
 def test_cheap_checks_benchmarks_and_examples():
     thr = ap.load_thresholds(DIAG)
-    # CAP and BP60 trip the G-quadruplex flag -> UNRELIABLE (no fold needed)
-    for pid in ("CAP", "BP60"):
-        seq, kind = _parent_seq(pid)
-        res = ap.check(seq, kind, thr)
-        assert res["overall"] == "UNRELIABLE"
-        assert any(r["rule"] == "g_quadruplex" for r in res["rules_fired"])
-    # KAN has no G-quadruplex motif -> cheap verdict is not UNRELIABLE
+    # CAP: the OLD G{2,} heuristic false-positived; corrected -> no G4 motif, no G4 flag
+    cap, capk = _parent_seq("CAP")
+    cres = ap.check(cap, capk, thr)
+    assert cres["metrics"]["g4_status"] == "no G4 motif"
+    assert not any(r["rule"].startswith("g4") for r in cres["rules_fired"])
+    # BP60: genuinely G-rich 5' end -> possible G4 (soft CAUTION), not canonical
+    bp, bpk = _parent_seq("BP60")
+    bres = ap.check(bp, bpk, thr)
+    assert bres["metrics"]["g4_status"] == "possible G4, unconfirmed"
+    assert bres["metrics"]["canonical_g4"] is False
+    # KAN has no G4 motif
     kseq, kkind = _parent_seq("KAN")
-    kres = ap.check(kseq, kkind, thr)
-    assert kres["metrics"]["g_quadruplex"] is False
-    assert kres["overall"] != "UNRELIABLE"
-    # thrombin consensus: UNRELIABLE on G4 + short + low complexity
+    assert ap.check(kseq, kkind, thr)["metrics"]["g4_status"] == "no G4 motif"
+    # thrombin consensus: possible G4 + short + low complexity -> soft CAUTION (never excluded)
     thr_res = ap.check("GGTTGGTGTGGTTGG", "DNA", thr)
-    assert thr_res["overall"] == "UNRELIABLE"
+    assert thr_res["overall"] == "CAUTION"
     fired = {r["rule"] for r in thr_res["rules_fired"]}
-    assert {"g_quadruplex", "short_length", "low_complexity"} <= fired
+    assert {"g4_possible", "short_length", "low_complexity"} <= fired
     # varied control in range -> OK
     assert ap.check(CONTROL, "DNA", thr)["overall"] == "OK"
 
@@ -77,9 +80,10 @@ def test_thresholds_loaded_from_diagnostics():
 def test_committed_doc_has_disclaimer_verdicts_and_no_overclaim():
     text = DOC.read_text()
     assert "do not show that a shortened aptamer binds" in text
-    assert "UNRELIABLE" in text and "CAUTION" in text
-    # the honest CAP/BP60 G4 caveat is present
-    assert "CAP and BP60 trip the G-quadruplex flag" in text
+    assert "CAUTION" in text
+    # the corrected G4 story: CAP is no longer flagged (the old heuristic was a false positive)
+    assert "G4Hunter" in text
+    assert "no G4 motif" in text
     assert BANNED.search(text) is None
 
 

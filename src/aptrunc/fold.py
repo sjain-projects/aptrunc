@@ -76,8 +76,26 @@ def _load_params(kind: str) -> str:
         name, fn = _PARAM_SETTERS[kind]
     except KeyError:
         raise ValueError(f"kind must be 'DNA' or 'RNA', got {kind!r}")
-    getattr(RNA, fn)()
+    ret = getattr(RNA, fn)()
+    # ViennaRNA params_load_* returns 1 on success. Assert the parameters actually
+    # loaded (hard scope limit: physics params are fixed and must be the ones we think).
+    if ret not in (1, True, None):
+        raise RuntimeError(f"ViennaRNA failed to load {name} parameters (returned {ret!r})")
     return name
+
+
+def assert_dna_params_loaded() -> bool:
+    """Assert the ViennaRNA DNA (Mathews2004) parameter set is present and loads.
+
+    The whole project is DNA-only (all benchmark parents are DNA); this makes the
+    "DNA parameters are loaded" hard scope limit an explicit, testable assertion."""
+    assert hasattr(RNA, "params_load_DNA_Mathews2004"), (
+        "ViennaRNA is missing params_load_DNA_Mathews2004 (DNA parameters unavailable)"
+    )
+    ret = RNA.params_load_DNA_Mathews2004()
+    assert ret in (1, True), f"DNA parameter load did not succeed (returned {ret!r})"
+    assert _PARAM_SETTERS["DNA"] == ("DNA_Mathews2004", "params_load_DNA_Mathews2004")
+    return True
 
 
 def _positional_entropy(bpp: np.ndarray, p_unpaired: np.ndarray) -> np.ndarray:
