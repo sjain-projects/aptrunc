@@ -278,6 +278,69 @@ def _write_manifest(path, prereg_path):
     }, indent=2) + "\n")
 
 
+def _scores_for_condition(parents, temp, salt_mode):
+    """Score measured variants of every parent at one (temperature, salt-mode) condition."""
+    out = {}
+    for pid, parent in parents.items():
+        salt = BUFFER_MONOVALENT_M.get(pid) if salt_mode == "buffer_matched" else None
+        _pf, df = score_measured(parent, temp, salt)
+        out[pid] = df
+    return out
+
+
+def sensitivity(prereg_path="config/prereg.yaml", data_dir="data",
+                out_dir="results/retro"):
+    """Sweep the pre-registered sensitivity grid (folding temperature x salt x label
+    threshold x length floor) and report whether 'ensemble beats MFE' holds. Cheap: refolds
+    only the measured variants per (temp, salt). Reads labels for evaluation only."""
+    prereg = yaml.safe_load(open(prereg_path))
+    s = prereg["sensitivity"]
+    temps = [float(t) for t in s["folding_temperature_C"]]
+    salt_modes = ["buffer_matched", "default"]
+    labels = [float(x) for x in s["label_threshold_ratio"]]
+    floors = [int(x) for x in s["min_length_floor"]]
+    auroc_parents = prereg["metrics"]["auroc_parents"]
+    parents, _ = load_benchmark(Path(data_dir))
+
+    grid = []
+    for temp in temps:
+        for salt_mode in salt_modes:
+            scores = _scores_for_condition(parents, temp, salt_mode)
+            for thr in labels:
+                for floor in floors:
+                    diffs = []
+                    per = {}
+                    for pid in auroc_parents:
+                        d = scores[pid]
+                        d = d[d["length"] >= floor]
+                        ratio = d["ratio"].to_numpy(dtype=float)
+                        cens = d["censored"].to_numpy(bool)
+                        func = (~cens) & np.isfinite(ratio) & (ratio <= thr)
+                        if func.sum() == 0 or (~func).sum() == 0:
+                            continue
+                        ae = auroc(-d["D_ensemble"].to_numpy(), func)
+                        am = auroc(-d["D_mfe"].to_numpy(), func)
+                        per[pid] = {"auroc_ensemble": round(ae, 3),
+                                    "auroc_mfe": round(am, 3), "diff": round(ae - am, 3)}
+                        diffs.append(ae - am)
+                    grid.append({
+                        "temp_C": temp, "salt": salt_mode, "label_ratio": thr,
+                        "length_floor": floor, "n_parents": len(diffs),
+                        "mean_diff": round(float(np.mean(diffs)), 3) if diffs else None,
+                        "ensemble_wins": int(sum(1 for x in diffs if x > 0)),
+                        "per_parent": per})
+    cells = [g for g in grid if g["n_parents"] > 0]
+    n_all_win = sum(1 for g in cells if g["ensemble_wins"] == g["n_parents"])
+    n_mean_pos = sum(1 for g in cells if g["mean_diff"] and g["mean_diff"] > 0)
+    summary = {"n_cells": len(cells),
+               "cells_ensemble_wins_all_parents": n_all_win,
+               "cells_mean_diff_positive": n_mean_pos,
+               "grid": grid}
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    (Path(out_dir) / "sensitivity.json").write_text(json.dumps(summary, indent=2) + "\n")
+    return summary
+
+
 def generate_plots(results_dir="results/retro", out_dir="docs/results_phase5",
                    cfg_path="config.yaml", data_dir="data",
                    prereg_path="config/prereg.yaml"):
