@@ -12,7 +12,6 @@ from . import pipeline, viz, score
 from .manifest import build_manifest
 from .config import config_hash
 from .generate import retained_indices
-from .fold import fold
 
 LIMITATIONS = [
     "The tool reports PREDICTED disruption of the folded structural ensemble. A "

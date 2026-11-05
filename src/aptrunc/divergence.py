@@ -129,7 +129,6 @@ def generate_report(cfg_path="config.yaml", data_dir="data",
 
     from . import pipeline
     from .config import load_config
-    from .fold import fold
     from .pair_information import load_parent_seq
 
     rows = []

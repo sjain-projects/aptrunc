@@ -10,7 +10,6 @@ list, and the PREREG limitations block -- with a SYNTHETIC banner on every secti
 from __future__ import annotations
 
 import html
-from pathlib import Path
 
 import numpy as np
 

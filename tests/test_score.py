@@ -7,7 +7,6 @@ Includes the three checks the author flagged as most important:
 """
 
 import numpy as np
-import pytest
 
 from aptrunc.fold import fold
 from aptrunc.generate import retained_indices

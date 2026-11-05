@@ -6,7 +6,6 @@ the Kd / ratio / status columns of variants.csv (or the parent kd_value).
 from pathlib import Path
 
 import pandas as pd
-import pytest
 
 from aptrunc import pair_information as pi
 from aptrunc.config import load_config

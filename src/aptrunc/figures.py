@@ -15,7 +15,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from . import pipeline, viz, score  # noqa: E402
-from .fold import fold  # noqa: E402
 from .generate import retained_indices  # noqa: E402
 
 TOY = "AAAAGGGGGAAACCCCCAAAA"

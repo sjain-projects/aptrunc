@@ -184,7 +184,7 @@ def reconcile(clean: pd.DataFrame, aptadb_dir="data/private/aptadb"):
 
 
 def _write_ut_leads_doc(ranked, needs_reading_count, out_doc):
-    L = [f"# UTexas screened leads (label-blind)\n",
+    L = ["# UTexas screened leads (label-blind)\n",
          f"> {DISCLAIMER}\n",
          "A high rank means **more potential information** (the ensemble and MFE scores "
          "order the measured truncations differently), **not better binding**. Ranking "
@@ -211,7 +211,7 @@ def _write_ut_leads_doc(ranked, needs_reading_count, out_doc):
 
 
 def _write_recon_doc(agg, out_doc):
-    L = [f"# UTexas <-> AptaDB reconciliation (aggregates only)\n",
+    L = ["# UTexas <-> AptaDB reconciliation (aggregates only)\n",
          "> AptaDB is all-rights-reserved; only aggregate counts appear here. Per-lead "
          "detail is written to `data/private/` (gitignored). No sequences or affinity "
          "values from AptaDB are reproduced.\n",

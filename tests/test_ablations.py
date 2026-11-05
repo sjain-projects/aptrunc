@@ -1,5 +1,4 @@
 """Task 5: label-free ablation harness behaves correctly. No real labels."""
-import numpy as np
 
 from aptrunc import ablations, pipeline, score
 from aptrunc.config import load_config

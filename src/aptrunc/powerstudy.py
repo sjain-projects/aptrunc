@@ -91,7 +91,6 @@ def figure(results, path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from . import viz
     fig, ax = plt.subplots(figsize=(6, 4))
     for ename in EFFECTS:
         ys = [results[(ename, n)] for n in NS]

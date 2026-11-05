@@ -16,7 +16,6 @@ import json
 import os
 from pathlib import Path
 
-import numpy as np
 
 
 def _require_exploratory(name: str) -> None:

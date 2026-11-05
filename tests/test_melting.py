@@ -11,7 +11,6 @@ import sys
 from pathlib import Path
 
 from aptrunc import melting
-from aptrunc.config import load_config
 from aptrunc.fold import fold
 
 ROOT = Path(__file__).resolve().parents[1]

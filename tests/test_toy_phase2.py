@@ -6,7 +6,6 @@ loaded, the knee on straight-line vs L-shaped frontiers, and Pareto dominance. N
 labels; no benchmark sequences.
 """
 import numpy as np
-import pytest
 
 from aptrunc import fold as fold_mod
 from aptrunc import score, select

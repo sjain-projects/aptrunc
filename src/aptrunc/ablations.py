@@ -134,7 +134,6 @@ def ablate_sequence(seq, name, kind, cfg, pid=None,
 
 def generate_report(out_doc="docs/ABLATIONS.md", data_dir="data"):
     """Write docs/ABLATIONS.md with the per-parent design-choice ablation tables."""
-    cfg0 = load_config("config.yaml")
     results = []
     for pid in PARENTS:
         results.append(ablate_parent(pid, load_config("config.yaml"), data_dir))

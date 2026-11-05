@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from aptrunc.config import load_config
-from aptrunc import pipeline, select, score
+from aptrunc import select, score
 from aptrunc.cli import run_parent, validate_sequence
 from aptrunc.fold import fold
 from aptrunc.generate import generate_terminal, retained_indices, count_terminal_candidates

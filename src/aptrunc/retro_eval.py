@@ -26,7 +26,7 @@ from . import baselines, controls, pipeline, score
 from .config import load_config
 from .evaluate import load_benchmark
 from .fold import fold
-from .generate import generate_terminal, retained_indices
+from .generate import retained_indices
 
 # monovalent (Na+ + K+) molarity from each parent's recorded assay buffer; AChE not stated.
 BUFFER_MONOVALENT_M = {"CAP": 0.105, "BP60": 0.125, "KAN": 0.05, "ACHE": None}
@@ -190,7 +190,6 @@ def run(prereg_path="config/prereg.yaml", data_dir="data", out_dir="results/retr
     parents, report = load_benchmark(Path(data_dir))
     prows = {r["parent_id"]: r
              for r in _csv.DictReader(open(Path(data_dir) / "parents.csv"))}
-    cfg = load_config(cfg_path)
 
     per_variant, per_parent = [], {}
     for pid, parent in parents.items():
