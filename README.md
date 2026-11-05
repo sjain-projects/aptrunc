@@ -175,7 +175,7 @@ RaptScore, APTAMD).
 
 ## Reproducibility & environment
 `make verify` reruns CAP and BP60 twice and confirms identical CSV hashes, then runs the full
-suite (380 tests). A GitHub Actions workflow (`.github/workflows/ci.yml`) runs the overclaim
+suite (384 tests). A GitHub Actions workflow (`.github/workflows/ci.yml`) runs the overclaim
 scan, the full suite, and `make verify` on every push and pull request. Pinned environment:
 Python 3.13.3, ViennaRNA 2.7.2, numpy 2.3.5, scipy 1.18.1, pandas 2.3.3 (`requirements.txt`,
 `requirements-lock.txt`). The frozen primary result is committed under
