@@ -103,6 +103,38 @@ def compute(primary_csv=PRIMARY) -> dict:
     return out
 
 
+def tier_sensitivity(primary_csv=PRIMARY, variants_csv="data/variants.csv") -> dict:
+    """Phase C3/C5: per-parent AUROC under (a) all data, (c) Tier-1 (verified-label) only,
+    and the across-parent picture excluding BP60. Reads the FROZEN per-variant D values and
+    joins the tier column; does not refold or change the primary numbers."""
+    df = pd.read_csv(primary_csv)
+    tier = {r["variant_id"]: r["tier"]
+            for r in __import__("csv").DictReader(open(variants_csv))}
+    df["tier"] = df["variant_id"].map(tier)
+    out = {}
+    for name, sub in (("all", df), ("verified_tier1_only", df[df["tier"] == "1"])):
+        per = {}
+        for pid in AUROC_PARENTS:
+            d = sub[sub["parent"] == pid]
+            func = d["functional"].to_numpy(bool)
+            if func.sum() == 0 or (~func).sum() == 0:
+                per[pid] = None
+                continue
+            ae = auroc(-d["D_ensemble"].to_numpy(), func)
+            am = auroc(-d["D_mfe"].to_numpy(), func)
+            per[pid] = {"n_pos": int(func.sum()), "n_neg": int((~func).sum()),
+                        "auroc_ensemble": round(ae, 3), "auroc_mfe": round(am, 3),
+                        "diff": round(ae - am, 3)}
+        diffs = [v["diff"] for v in per.values() if v]
+        out[name] = {"per_parent": per,
+                     "mean_diff": round(float(np.mean(diffs)), 3) if diffs else None,
+                     "n_positive": sum(1 for x in diffs if x > 0), "n_parents": len(diffs),
+                     "mean_diff_excluding_BP60": round(
+                         float(np.mean([per[p]["diff"] for p in ("ACHE", "CAP")
+                                        if per.get(p)])), 3)}
+    return out
+
+
 def generate_report(primary_csv=PRIMARY, out_doc="docs/STATISTICS_POSTHOC.md") -> str:
     res = compute(primary_csv)
     pp = res["per_parent"]

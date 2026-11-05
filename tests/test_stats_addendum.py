@@ -46,6 +46,31 @@ def test_sign_test_floor_recorded():
     assert r["sign_test_floor"]["4_of_4"] == 0.125
 
 
+def test_tier_sensitivity_ache_edge_collapses():
+    """Phase C3: the AChE ensemble edge is carried by unverified Tier-2 rows.
+    Restricting to Tier-1 (text-confirmed) variants collapses +0.100 -> +0.028."""
+    r = S.tier_sensitivity()
+    assert set(r) == {"all", "verified_tier1_only"}
+    a = r["all"]["per_parent"]
+    t = r["verified_tier1_only"]["per_parent"]
+    # AChE: full-data edge is +0.100, Tier-1-only is +0.028 (and strictly smaller)
+    assert a["ACHE"]["diff"] == 0.1
+    assert t["ACHE"]["diff"] == 0.028
+    assert t["ACHE"]["diff"] < a["ACHE"]["diff"]
+    # the 4 dropped AChE Tier-2 rows were all functional positives (n_pos 10 -> 6, n_neg 6)
+    assert (a["ACHE"]["n_pos"], a["ACHE"]["n_neg"]) == (10, 6)
+    assert (t["ACHE"]["n_pos"], t["ACHE"]["n_neg"]) == (6, 6)
+    # CAP and BP60 are entirely Tier 1 -> identical under both views
+    assert a["CAP"] == t["CAP"]
+    assert a["BP60"] == t["BP60"]
+    # across-parent means (3/3 positive in both views; weaker under Tier-1-only)
+    assert r["all"]["mean_diff"] == 0.152
+    assert r["verified_tier1_only"]["mean_diff"] == 0.128
+    assert r["all"]["mean_diff_excluding_BP60"] == 0.134
+    assert r["verified_tier1_only"]["mean_diff_excluding_BP60"] == 0.098
+    assert r["all"]["n_positive"] == 3 and r["verified_tier1_only"]["n_positive"] == 3
+
+
 def test_committed_doc_is_honest():
     text = DOC.read_text()
     assert "NOT a meaningful interval at n=3" in text
