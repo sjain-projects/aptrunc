@@ -27,3 +27,12 @@ jobs:
       # setup-python interpreter. make check runs the overclaim scan + full pytest.
       - name: make check
         run: make check PY=python
+
+      # Reproducibility gate: rerun CAP and BP60 twice and assert identical hashes.
+      - name: make verify
+        run: make verify PY=python
+
+      # The README headline numbers must be exactly what the generator emits from the
+      # frozen snapshot (no hand-edited numbers).
+      - name: README numbers are script-generated and current
+        run: python -m aptrunc.readme_numbers --check
