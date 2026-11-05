@@ -23,12 +23,14 @@ Substitute cross-check actually performed: the Python binding is cross-checked a
 ViennaRNA's McCaskill/Zuker algorithms. Results (`docs/EXACTNESS.md`):
 - At `dangles=0`, the enumerated partition function and base-pair probabilities match the
   binding to **3.7e-9** (machine precision).
-- At the pipeline's default `dangles=2`, they match to ~5e-4 on the fixed battery and up to
-  ~5e-3 on some random short sequences. This gap is a **known ViennaRNA property** — the
-  `dangles=2` partition function is not an exact Boltzmann sum over the discrete
-  nested-structure set — and is NOT a bug in this repo's code (score.py / fold.py /
-  exact_enum.py are unchanged). It is logged as a caveat in `docs/DEVIATIONS.md` and the
-  property test's tolerance.
+- At the pipeline's default `dangles=2`, they match to ~5e-4 on the fixed battery but up to
+  ~6.9e-3 (bpp) / ~1.4e-2 (ensemble G) over random short sequences (n 8-14, 1500-4000 samples;
+  `docs/EXACTNESS.md`). The **MFE structure and energy match exactly** in every case. This gap
+  is a **known ViennaRNA property** — the `dangles=2` partition function is not an exact
+  Boltzmann sum over the discrete nested-structure set — and is NOT a bug in this repo's code
+  (score.py / fold.py / exact_enum.py are unchanged). It is logged as a caveat in
+  `docs/DEVIATIONS.md`, reflected in the property test's tolerances (bpp 2e-2, G 3e-2; MFE
+  exact), and shown with reproducible worst cases in `docs/EXACTNESS.md`.
 
 To complete the exact A2 CLI cross-check, a reviewer can install the ViennaRNA CLI and run,
 for each sequence, `RNAfold -p -d2 --noLP=0 -T 25 -P dna_mathews2004.par` and compare the MFE

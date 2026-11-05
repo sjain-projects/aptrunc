@@ -25,4 +25,13 @@ For short sequences (n <= 16) every nested canonical structure is enumerated ind
 
 **Maximum D error:** 8.93e-05.
 
-Reading: ViennaRNA's partition function, base-pair probabilities, and MFE agree with first-principles enumeration to within ViennaRNA's internal dekacal-rounding (sub-1e-3), and D computed from ViennaRNA's bpp matches D from the exact ensemble to the same order. The MFE structure is identical in every battery case. Regenerate with `python -c "from aptrunc import exact_enum; exact_enum.generate_report()"`.
+## dangles=2 partition-function artifact (full short-sequence space)
+
+The battery above is a small fixed set with sub-1e-3 errors. Over the WHOLE short-sequence space the agreement on the ensemble quantities is looser, and that is expected: ViennaRNA's default `dangles=2` model is not a clean sum-over-structures partition function (only `dangles=0`/`1` are), so its ensemble free energy G and base-pair probabilities differ from exhaustive enumeration by more than dekacal rounding. Scanning 1500 random sequences (n 8-14, DNA+RNA, seed 20261101) the maxima were bpp 6.9e-3 and G 1.4e-2. The MFE structure and energy, a single-structure quantity, match EXACTLY throughout. Reproducible worst cases:
+
+| seq | kind | bpp max err | G err (kcal/mol) | MFE energy err | MFE match |
+|---|---|---|---|---|---|
+| UGGGGGUAUGUCC | RNA | 2.10e-03 | 1.39e-02 | 0.00e+00 | yes |
+| UAGGCACUCUUUGC | RNA | 6.89e-03 | 8.55e-03 | 0.00e+00 | yes |
+
+Reading: on the fixed battery, ViennaRNA's partition function, base-pair probabilities, and MFE agree with first-principles enumeration to within ViennaRNA's internal dekacal-rounding (sub-1e-3), and D computed from ViennaRNA's bpp matches D from the exact ensemble to the same order. Over the full short-sequence space the dangles=2 ensemble-G/bpp artifact reaches ~1e-2 (above), while the MFE structure stays identical in every case. The scoring pipeline uses the dangles=2 default throughout, so this is the model actually evaluated. Regenerate with `python -c "from aptrunc import exact_enum; exact_enum.generate_report()"`.

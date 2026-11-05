@@ -185,6 +185,16 @@ REPORT_D_CASES = [
     ("GCGCAAAAGCGC", "RNA", 2, 2),
 ]
 
+# Reproducible worst-case sequences for the dangles=2 partition-function artifact
+# (found by scanning random short sequences, seed 20261101). The MFE is still exact on
+# each; only the ensemble G / bpp differ, because ViennaRNA's default dangles=2 PF is not
+# a clean sum-over-structures model. Shown in the report so the sub-1e-3 fixed-battery
+# numbers are not mistaken for a bound over the whole short-sequence space.
+DANGLES2_SPREAD = [
+    ("UGGGGGUAUGUCC", "RNA"),
+    ("UAGGCACUCUUUGC", "RNA"),
+]
+
 
 def measure(seqs=None) -> dict:
     """Run the enumeration battery and return max bpp/G/MFE/D errors + the per-seq rows."""
@@ -245,12 +255,36 @@ def generate_report(out_doc: str = "docs/EXACTNESS.md") -> str:
         )
     L.append("")
     L.append(f"**Maximum D error:** {m['max_d_err']:.2e}.\n")
+    L.append("## dangles=2 partition-function artifact (full short-sequence space)\n")
     L.append(
-        "Reading: ViennaRNA's partition function, base-pair probabilities, and MFE "
-        "agree with first-principles enumeration to within ViennaRNA's internal "
-        "dekacal-rounding (sub-1e-3), and D computed from ViennaRNA's bpp matches D "
-        "from the exact ensemble to the same order. The MFE structure is identical in "
-        "every battery case. Regenerate with "
+        "The battery above is a small fixed set with sub-1e-3 errors. Over the WHOLE "
+        "short-sequence space the agreement on the ensemble quantities is looser, and "
+        "that is expected: ViennaRNA's default `dangles=2` model is not a clean "
+        "sum-over-structures partition function (only `dangles=0`/`1` are), so its "
+        "ensemble free energy G and base-pair probabilities differ from exhaustive "
+        "enumeration by more than dekacal rounding. Scanning 1500 random sequences "
+        "(n 8-14, DNA+RNA, seed 20261101) the maxima were bpp 6.9e-3 and G 1.4e-2. The "
+        "MFE structure and energy, a single-structure quantity, match EXACTLY throughout. "
+        "Reproducible worst cases:\n"
+    )
+    L.append("| seq | kind | bpp max err | G err (kcal/mol) | MFE energy err | MFE match |")
+    L.append("|---|---|---|---|---|---|")
+    for s, k in DANGLES2_SPREAD:
+        r = compare_to_vienna(s, k)
+        L.append(
+            f"| {s} | {k} | {r['bpp_max_err']:.2e} | {r['G_err']:.2e} | "
+            f"{r['mfe_energy_err']:.2e} | {'yes' if r['mfe_structure_match'] else 'NO'} |"
+        )
+    L.append("")
+    L.append(
+        "Reading: on the fixed battery, ViennaRNA's partition function, base-pair "
+        "probabilities, and MFE agree with first-principles enumeration to within "
+        "ViennaRNA's internal dekacal-rounding (sub-1e-3), and D computed from "
+        "ViennaRNA's bpp matches D from the exact ensemble to the same order. Over the "
+        "full short-sequence space the dangles=2 ensemble-G/bpp artifact reaches ~1e-2 "
+        "(above), while the MFE structure stays identical in every case. The scoring "
+        "pipeline uses the dangles=2 default throughout, so this is the model actually "
+        "evaluated. Regenerate with "
         "`python -c \"from aptrunc import exact_enum; exact_enum.generate_report()\"`.\n"
     )
     out = Path(out_doc)
