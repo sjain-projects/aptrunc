@@ -1,0 +1,385 @@
+{
+  "prereg_version": "v1",
+  "folding_temperature_C": 25.0,
+  "per_parent": {
+    "CAP": {
+      "n_variants": 10,
+      "n_functional": 7,
+      "n_nonfunctional": 3,
+      "salt_molar": 0.105,
+      "auroc_ensemble": 0.8095238095238095,
+      "auroc_mfe": 0.6428571428571429,
+      "auroc_length_only": 0.6190476190476191,
+      "auroc_ensemble_residual_vs_length": 0.6190476190476191,
+      "spearman_ensemble": 0.406060606060606,
+      "spearman_mfe": 0.14338563581977296,
+      "partial_spearman_ensemble_given_length": 0.6342835689341249,
+      "baselines": {
+        "mfe_only": 0.6428571428571429,
+        "length_only": 0.6190476190476191,
+        "primer_first": 0.38095238095238093,
+        "trim_unpaired_termini": 0.7142857142857143,
+        "random_mean": 0.5026190476190476,
+        "random_ci": [
+          0.09523809523809523,
+          0.9047619047619048
+        ]
+      },
+      "frontier": {
+        "n_candidates": 2210,
+        "leading_knee": {
+          "start": 10,
+          "end": 26,
+          "has_knee": true,
+          "prominence": 0.2301
+        },
+        "functional_membership": [
+          {
+            "variant_id": "CAP_seq2",
+            "start": 6,
+            "end": 80,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "CAP_seq3",
+            "start": 1,
+            "end": 75,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "CAP_seq4",
+            "start": 6,
+            "end": 75,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "CAP_seq7",
+            "start": 21,
+            "end": 60,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "CAP_seq8",
+            "start": 31,
+            "end": 80,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "CAP_seq9",
+            "start": 1,
+            "end": 50,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "CAP_seq11",
+            "start": 41,
+            "end": 80,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          }
+        ]
+      },
+      "shuffle_percentile_ensemble": {
+        "CAP_seq2": 26.6,
+        "CAP_seq3": 59.599999999999994,
+        "CAP_seq4": 41.0,
+        "CAP_seq5": 46.6,
+        "CAP_seq6": 60.199999999999996,
+        "CAP_seq7": 81.8,
+        "CAP_seq8": 2.6,
+        "CAP_seq9": 15.4,
+        "CAP_seq10": 13.4,
+        "CAP_seq11": 34.2
+      }
+    },
+    "BP60": {
+      "n_variants": 11,
+      "n_functional": 8,
+      "n_nonfunctional": 3,
+      "salt_molar": 0.125,
+      "auroc_ensemble": 0.625,
+      "auroc_mfe": 0.4375,
+      "auroc_length_only": 0.875,
+      "auroc_ensemble_residual_vs_length": 0.3333333333333333,
+      "spearman_ensemble": -0.2121212121212121,
+      "spearman_mfe": -0.46808726863364974,
+      "partial_spearman_ensemble_given_length": -0.6674743670369228,
+      "baselines": {
+        "mfe_only": 0.4375,
+        "length_only": 0.875,
+        "primer_first": 0.125,
+        "trim_unpaired_termini": 0.625,
+        "random_mean": 0.5005833333333334,
+        "random_ci": [
+          0.125,
+          0.875
+        ]
+      },
+      "frontier": {
+        "n_candidates": 1080,
+        "leading_knee": {
+          "start": 39,
+          "end": 60,
+          "has_knee": true,
+          "prominence": 0.2179
+        },
+        "functional_membership": [
+          {
+            "variant_id": "BP55",
+            "start": 1,
+            "end": 55,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "BP50",
+            "start": 1,
+            "end": 50,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "BP45",
+            "start": 1,
+            "end": 45,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "BP40",
+            "start": 1,
+            "end": 40,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "BP35",
+            "start": 1,
+            "end": 35,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "BP33",
+            "start": 1,
+            "end": 33,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "BP31",
+            "start": 2,
+            "end": 32,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "BP29",
+            "start": 3,
+            "end": 31,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          }
+        ]
+      },
+      "shuffle_percentile_ensemble": {
+        "BP55": 49.2,
+        "BP50": 26.6,
+        "BP45": 23.599999999999998,
+        "BP40": 2.4,
+        "BP35": 1.7999999999999998,
+        "BP34": 5.6000000000000005,
+        "BP33": 75.0,
+        "BP31": 63.2,
+        "BP29": 66.4,
+        "BP27": 63.0,
+        "BP25": 49.4
+      }
+    },
+    "KAN": {
+      "n_variants": 1,
+      "n_functional": 1,
+      "n_nonfunctional": 0,
+      "salt_molar": 0.05,
+      "shuffle_percentile_ensemble": {
+        "s12_13_82m1": 54.800000000000004
+      }
+    },
+    "ACHE": {
+      "n_variants": 16,
+      "n_functional": 10,
+      "n_nonfunctional": 6,
+      "salt_molar": null,
+      "auroc_ensemble": 0.7166666666666667,
+      "auroc_mfe": 0.6166666666666667,
+      "auroc_length_only": 0.30833333333333335,
+      "auroc_ensemble_residual_vs_length": 0.6166666666666667,
+      "spearman_ensemble": 0.1043956043956044,
+      "spearman_mfe": -0.07977999294270578,
+      "partial_spearman_ensemble_given_length": 0.005888908885186472,
+      "baselines": {
+        "mfe_only": 0.6166666666666667,
+        "length_only": 0.30833333333333335,
+        "primer_first": 0.5666666666666667,
+        "trim_unpaired_termini": 0.9,
+        "random_mean": 0.5042833333333333,
+        "random_ci": [
+          0.2,
+          0.8
+        ]
+      },
+      "frontier": {
+        "n_candidates": 2015,
+        "leading_knee": {
+          "start": 15,
+          "end": 32,
+          "has_knee": true,
+          "prominence": 0.1104
+        },
+        "functional_membership": [
+          {
+            "variant_id": "ACHE_1_59",
+            "start": 1,
+            "end": 59,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "ACHE_1_51",
+            "start": 1,
+            "end": 51,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "ACHE_1_50",
+            "start": 1,
+            "end": 50,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "ACHE_12_77",
+            "start": 12,
+            "end": 77,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "ACHE_10_77",
+            "start": 10,
+            "end": 77,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "ACHE_13_50",
+            "start": 13,
+            "end": 50,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "ACHE_13_49",
+            "start": 13,
+            "end": 49,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "ACHE_12_50",
+            "start": 12,
+            "end": 50,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "ACHE_12_49",
+            "start": 12,
+            "end": 49,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          },
+          {
+            "variant_id": "ACHE_10_50",
+            "start": 10,
+            "end": 50,
+            "on_frontier": false,
+            "in_top3_lowest_D": false
+          }
+        ]
+      },
+      "shuffle_percentile_ensemble": {
+        "ACHE_1_59": 22.0,
+        "ACHE_1_51": 74.2,
+        "ACHE_1_50": 70.19999999999999,
+        "ACHE_1_48": 58.8,
+        "ACHE_1_42": 54.6,
+        "ACHE_19_77": 83.2,
+        "ACHE_18_77": 83.8,
+        "ACHE_16_77": 86.0,
+        "ACHE_14_77": 88.0,
+        "ACHE_12_77": 90.8,
+        "ACHE_10_77": 90.60000000000001,
+        "ACHE_13_50": 26.400000000000002,
+        "ACHE_13_49": 22.400000000000002,
+        "ACHE_12_50": 31.8,
+        "ACHE_12_49": 28.799999999999997,
+        "ACHE_10_50": 46.2
+      }
+    }
+  },
+  "ensemble_minus_mfe": {
+    "per_parent_diff": {
+      "ACHE": 0.1,
+      "CAP": 0.1667,
+      "BP60": 0.1875
+    },
+    "mean_diff": 0.1514,
+    "bootstrap_ci_95": [
+      0.1,
+      0.1875
+    ],
+    "sign_test_p": 0.25,
+    "n_parents": 3,
+    "note": "n is tiny; the CI is very wide. Lead with effect sizes, not p."
+  },
+  "loader_report": {
+    "n_parents_with_terminal_variants": 4,
+    "n_variants_kept": 38,
+    "n_variants_excluded": 6,
+    "excluded": [
+      [
+        "s12_13_82m2",
+        "status=sequence_in_figure_only"
+      ],
+      [
+        "s12_13_82m4",
+        "status=sequence_in_figure_only"
+      ],
+      [
+        "s12_13_82m5",
+        "status=sequence_in_figure_only"
+      ],
+      [
+        "s12_13_82m6",
+        "status=sequence_in_figure_only"
+      ],
+      [
+        "s12_13_82m7",
+        "status=sequence_in_figure_only"
+      ],
+      [
+        "s12_13_82m8",
+        "status=sequence_in_figure_only"
+      ]
+    ]
+  },
+  "disclaimer": "Retrospective; zero experimental results from us. n=4 DNA parents."
+}

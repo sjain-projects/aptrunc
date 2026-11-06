@@ -4,6 +4,8 @@ title: "aptrunc: ensemble-based scoring of aptamer truncations (predicted struct
 version: 0.1.0
 date-released: 2026-10-31
 license: MIT
+repository-code: "https://github.com/jismv/aptrunc"
+url: "https://github.com/jismv/aptrunc"
 authors:
   - family-names: Jain
     given-names: Samvar
@@ -15,3 +17,25 @@ keywords:
   - RNA secondary structure
   - ViennaRNA
   - total variation distance
+references:
+  - type: data
+    title: "UTexas Aptamer Database dataset (September 2023)"
+    doi: 10.5281/zenodo.8264921
+    license: CC-BY-3.0-US
+    notes: "Used label-blind (coordinates/sequences only; affinities sealed). CC BY 3.0 US."
+  - type: article
+    title: "Chloramphenicol aptamer truncation series (CAP; BLI)"
+    doi: 10.3390/bios13060660
+    notes: "Published affinity data used retrospectively for evaluation; not our data."
+  - type: article
+    title: "Bisphenol A aptamer BP60 truncation series (ITC)"
+    doi: 10.3390/bios12110913
+    notes: "Published affinity data used retrospectively for evaluation; not our data."
+  - type: article
+    title: "Kanamycin aptamer s12_13_82 (ITC)"
+    doi: 10.3390/ijms262211234
+    notes: "Published affinity data used retrospectively for evaluation; not our data."
+  - type: article
+    title: "AChE aptamer R15C19 (ELONA)"
+    doi: 10.1039/C4RA08243E
+    notes: "Labels from main text (Tier-1); some variant values from supplement image (Tier-2, unverified)."

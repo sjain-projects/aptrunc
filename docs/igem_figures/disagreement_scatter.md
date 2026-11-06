@@ -1,0 +1,1 @@
+Ensemble vs MFE predicted shape change over all 2210 CAP truncations; headline disagreement 0.210, Spearman 0.777. Computer predictions of folding. They do not show that a shortened aptamer binds its target.

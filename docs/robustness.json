@@ -1,0 +1,379 @@
+{
+  "disclaimer": "Label-free diagnostic. This does not show that any scoring method predicts function.",
+  "baseline_param": "DNA_Mathews2004",
+  "baseline_temp_C": 37.0,
+  "parents": {
+    "CAP": {
+      "name": "Chloramphenicol aptamer (Mehta 2011)",
+      "kind": "DNA",
+      "n": 80,
+      "baseline": {
+        "setting": "37 C, DNA_Mathews2004, default salt",
+        "knee_loc": [
+          10,
+          26
+        ],
+        "has_knee": true,
+        "prominence": 0.198,
+        "top5": [
+          [
+            10,
+            26
+          ],
+          [
+            5,
+            36
+          ],
+          [
+            58,
+            73
+          ],
+          [
+            3,
+            36
+          ],
+          [
+            1,
+            37
+          ]
+        ],
+        "headline": 0.210052
+      },
+      "conditions": [
+        {
+          "axis": "temperature",
+          "setting": "25 C",
+          "top5_overlap": 0.0,
+          "knee_loc": [
+            9,
+            26
+          ],
+          "knee_shift_nt": 1,
+          "has_knee": true,
+          "prominence": 0.0794,
+          "headline": 0.149547
+        },
+        {
+          "axis": "temperature",
+          "setting": "30 C",
+          "top5_overlap": 0.4,
+          "knee_loc": [
+            10,
+            26
+          ],
+          "knee_shift_nt": 0,
+          "has_knee": true,
+          "prominence": 0.1412,
+          "headline": 0.155852
+        },
+        {
+          "axis": "temperature",
+          "setting": "42 C",
+          "top5_overlap": 0.8,
+          "knee_loc": [
+            6,
+            29
+          ],
+          "knee_shift_nt": 7,
+          "has_knee": true,
+          "prominence": 0.2101,
+          "headline": 0.261318
+        },
+        {
+          "axis": "param_set",
+          "setting": "DNA_Mathews1999",
+          "top5_overlap": 0.2,
+          "knee_loc": [
+            6,
+            30
+          ],
+          "knee_shift_nt": 8,
+          "has_knee": true,
+          "prominence": 0.2336,
+          "headline": 0.116501
+        },
+        {
+          "axis": "salt",
+          "setting": "0.15 M",
+          "top5_overlap": 0.6,
+          "knee_loc": [
+            6,
+            30
+          ],
+          "knee_shift_nt": 8,
+          "has_knee": true,
+          "prominence": 0.251,
+          "headline": 0.226561
+        },
+        {
+          "axis": "salt",
+          "setting": "1 M",
+          "top5_overlap": 1.0,
+          "knee_loc": [
+            10,
+            26
+          ],
+          "knee_shift_nt": 0,
+          "has_knee": true,
+          "prominence": 0.1985,
+          "headline": 0.21153
+        }
+      ],
+      "available_param_sets": [
+        "DNA_Mathews1999",
+        "DNA_Mathews2004"
+      ],
+      "salt_supported": true,
+      "skipped": [],
+      "parent_id": "CAP"
+    },
+    "BP60": {
+      "name": "Bisphenol A aptamer BP60",
+      "kind": "DNA",
+      "n": 60,
+      "baseline": {
+        "setting": "37 C, DNA_Mathews2004, default salt",
+        "knee_loc": [
+          39,
+          60
+        ],
+        "has_knee": true,
+        "prominence": 0.2026,
+        "top5": [
+          [
+            39,
+            60
+          ],
+          [
+            44,
+            58
+          ],
+          [
+            37,
+            60
+          ],
+          [
+            1,
+            39
+          ],
+          [
+            35,
+            60
+          ]
+        ],
+        "headline": 0.218688
+      },
+      "conditions": [
+        {
+          "axis": "temperature",
+          "setting": "25 C",
+          "top5_overlap": 0.6,
+          "knee_loc": [
+            39,
+            60
+          ],
+          "knee_shift_nt": 0,
+          "has_knee": true,
+          "prominence": 0.2431,
+          "headline": 0.282256
+        },
+        {
+          "axis": "temperature",
+          "setting": "30 C",
+          "top5_overlap": 0.6,
+          "knee_loc": [
+            39,
+            60
+          ],
+          "knee_shift_nt": 0,
+          "has_knee": true,
+          "prominence": 0.2277,
+          "headline": 0.258175
+        },
+        {
+          "axis": "temperature",
+          "setting": "42 C",
+          "top5_overlap": 0.6,
+          "knee_loc": [
+            39,
+            60
+          ],
+          "knee_shift_nt": 0,
+          "has_knee": true,
+          "prominence": 0.191,
+          "headline": 0.222195
+        },
+        {
+          "axis": "param_set",
+          "setting": "DNA_Mathews1999",
+          "top5_overlap": 0.2,
+          "knee_loc": [
+            37,
+            60
+          ],
+          "knee_shift_nt": 2,
+          "has_knee": true,
+          "prominence": 0.1765,
+          "headline": 0.135862
+        },
+        {
+          "axis": "salt",
+          "setting": "0.15 M",
+          "top5_overlap": 0.8,
+          "knee_loc": [
+            39,
+            60
+          ],
+          "knee_shift_nt": 0,
+          "has_knee": true,
+          "prominence": 0.1797,
+          "headline": 0.148271
+        },
+        {
+          "axis": "salt",
+          "setting": "1 M",
+          "top5_overlap": 1.0,
+          "knee_loc": [
+            39,
+            60
+          ],
+          "knee_shift_nt": 0,
+          "has_knee": true,
+          "prominence": 0.2025,
+          "headline": 0.218136
+        }
+      ],
+      "available_param_sets": [
+        "DNA_Mathews1999",
+        "DNA_Mathews2004"
+      ],
+      "salt_supported": true,
+      "skipped": [],
+      "parent_id": "BP60"
+    },
+    "KAN": {
+      "name": "Kanamycin aptamer s12_13_82",
+      "kind": "DNA",
+      "n": 98,
+      "baseline": {
+        "setting": "37 C, DNA_Mathews2004, default salt",
+        "knee_loc": [
+          81,
+          98
+        ],
+        "has_knee": true,
+        "prominence": 0.1709,
+        "top5": [
+          [
+            81,
+            98
+          ],
+          [
+            51,
+            65
+          ],
+          [
+            1,
+            80
+          ],
+          [
+            1,
+            82
+          ],
+          [
+            30,
+            80
+          ]
+        ],
+        "headline": 0.452278
+      },
+      "conditions": [
+        {
+          "axis": "temperature",
+          "setting": "25 C",
+          "top5_overlap": 0.8,
+          "knee_loc": [
+            81,
+            98
+          ],
+          "knee_shift_nt": 0,
+          "has_knee": true,
+          "prominence": 0.2067,
+          "headline": 0.461117
+        },
+        {
+          "axis": "temperature",
+          "setting": "30 C",
+          "top5_overlap": 0.8,
+          "knee_loc": [
+            81,
+            98
+          ],
+          "knee_shift_nt": 0,
+          "has_knee": true,
+          "prominence": 0.171,
+          "headline": 0.467733
+        },
+        {
+          "axis": "temperature",
+          "setting": "42 C",
+          "top5_overlap": 0.4,
+          "knee_loc": [
+            81,
+            98
+          ],
+          "knee_shift_nt": 0,
+          "has_knee": true,
+          "prominence": 0.1458,
+          "headline": 0.334635
+        },
+        {
+          "axis": "param_set",
+          "setting": "DNA_Mathews1999",
+          "top5_overlap": 0.0,
+          "knee_loc": [
+            50,
+            66
+          ],
+          "knee_shift_nt": 63,
+          "has_knee": true,
+          "prominence": 0.2269,
+          "headline": 0.264342
+        },
+        {
+          "axis": "salt",
+          "setting": "0.15 M",
+          "top5_overlap": 0.4,
+          "knee_loc": [
+            81,
+            98
+          ],
+          "knee_shift_nt": 0,
+          "has_knee": true,
+          "prominence": 0.1309,
+          "headline": 0.199276
+        },
+        {
+          "axis": "salt",
+          "setting": "1 M",
+          "top5_overlap": 1.0,
+          "knee_loc": [
+            81,
+            98
+          ],
+          "knee_shift_nt": 0,
+          "has_knee": true,
+          "prominence": 0.1695,
+          "headline": 0.452504
+        }
+      ],
+      "available_param_sets": [
+        "DNA_Mathews1999",
+        "DNA_Mathews2004"
+      ],
+      "salt_supported": true,
+      "skipped": [],
+      "parent_id": "KAN"
+    }
+  }
+}

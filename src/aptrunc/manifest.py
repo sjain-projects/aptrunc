@@ -45,6 +45,7 @@ def build_manifest(config_hash: str, seed: int, param_set: Optional[str] = None)
 
 
 def write_manifest(path: str | Path, manifest: dict) -> None:
+    """Write a manifest dict as indented JSON, creating parent directories."""
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(manifest, indent=2))

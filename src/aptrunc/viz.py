@@ -23,6 +23,7 @@ LEADING_COLOR = "#e7298a"
 
 
 def method_color(method: str) -> str:
+    """Colorblind-safe color for a method ('ensemble' green, else MFE orange)."""
     return ENSEMBLE_COLOR if method == "ensemble" else MFE_COLOR
 
 
@@ -37,6 +38,9 @@ def frontier_fig(
     parent_name,
     n=None,
 ):
+    """Pareto-frontier scatter: gray candidates, highlighted frontier, a star at the
+    leader (knee or labeled fallback) and the utopia marker; title shows the knee
+    prominence. Returns a matplotlib Figure."""
     L = np.asarray(L_scaled)
     D = np.asarray(D_norm)
     fig, ax = plt.subplots(figsize=(6, 5))
@@ -80,6 +84,7 @@ def frontier_fig(
 
 
 def per_position_fig(positions_1based, tvd_i, parent_name, cand_label, method):
+    """Bar chart of per-position predicted disruption (TVD) for one candidate."""
     fig, ax = plt.subplots(figsize=(9, 3))
     ax.bar(
         np.asarray(positions_1based),
@@ -316,6 +321,7 @@ def dotbracket_arcs_fig(folds, labels, parent_name):
 
 
 def score_dist_fig(cand, parent_name):
+    """Histogram of predicted disruption D over all candidates (ensemble vs MFE)."""
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.hist(
         cand["D_ensemble"], bins=30, alpha=0.6, color=ENSEMBLE_COLOR, label="ensemble"
@@ -330,6 +336,7 @@ def score_dist_fig(cand, parent_name):
 
 
 def tier_map_fig(L_scaled, D_norm, tier, parent_name, method):
+    """Scatter of candidates colored by non-dominated tier (0 = Pareto frontier)."""
     fig, ax = plt.subplots(figsize=(6, 5))
     sc = ax.scatter(L_scaled, D_norm, c=tier, cmap="plasma", s=12)
     ax.set_xlabel("length reduction (scaled)", fontsize=12)
@@ -374,6 +381,65 @@ def kan_uncertainty_fig(pf, parent_name):
     ax.set_title(
         f"{parent_name} — predicted uncertainty; shaded = paper's regions "
         "of base-pairing probability < 50% (42-47, 70-75)",
+        fontsize=10,
+    )
+    fig.tight_layout()
+    return fig
+
+
+def disagreement_scatter_fig(
+    d_ensemble, d_mfe, length_reduction, parent_name, n=None, headline=None
+):
+    """Scatter of ensemble vs MFE predicted disruption, one point per candidate,
+    colored by length reduction. The dashed line is equal scores (no disagreement).
+    Used by the Task-1 disagreement diagnostic."""
+    de = np.asarray(d_ensemble, dtype=float)
+    dm = np.asarray(d_mfe, dtype=float)
+    lr = np.asarray(length_reduction, dtype=float)
+    fig, ax = plt.subplots(figsize=(6, 5))
+    if de.size:
+        lo = float(min(de.min(), dm.min()))
+        hi = float(max(de.max(), dm.max()))
+    else:
+        lo, hi = 0.0, 1.0
+    if hi <= lo:
+        hi = lo + 1e-6
+    ax.plot([lo, hi], [lo, hi], "--", color="gray", lw=1, label="equal scores")
+    sc = ax.scatter(de, dm, c=lr, cmap="viridis", s=14, zorder=2)
+    fig.colorbar(sc, ax=ax, label="length reduction (fraction)")
+    ax.set_xlabel("ensemble predicted disruption", fontsize=12)
+    ax.set_ylabel("MFE predicted disruption", fontsize=12)
+    tag = f"  (n={n})" if n is not None else ""
+    title = f"{parent_name}{tag} — ensemble vs MFE predicted disruption"
+    if headline is not None:
+        title += f"\nheadline disagreement = {headline:.3f} (label-free)"
+    ax.set_title(title, fontsize=11)
+    ax.legend(loc="best", fontsize=8)
+    fig.tight_layout()
+    return fig
+
+
+def screen_ranking_fig(ranked):
+    """Horizontal bar of the screening score per candidate parent, in ranked order
+    (rank 1 on top), colored by which criterion produced it. Used by Task 3."""
+    ids = [str(r["id"]) for r in ranked]
+    scores = [float(r["screening_score"]) for r in ranked]
+    bases = [r["screening_basis"] for r in ranked]
+    colors = [
+        ENSEMBLE_COLOR if b == "differently_ordered_pairs" else MFE_COLOR
+        for b in bases
+    ]
+    fig, ax = plt.subplots(figsize=(7, 0.6 * len(ids) + 1.8))
+    y = np.arange(len(ids))[::-1]  # rank 1 at the top
+    ax.barh(y, scores, color=colors)
+    ax.set_yticks(y)
+    ax.set_yticklabels(ids)
+    ax.set_xlabel("screening score (ensemble-vs-MFE disagreement)", fontsize=11)
+    top = max(scores) if scores else 1.0
+    ax.set_xlim(0, max(0.001, top) * 1.15)
+    ax.set_title(
+        "Candidate-parent screening (label-free)\n"
+        "green = differently-ordered variant pairs; orange = headline disagreement",
         fontsize=10,
     )
     fig.tight_layout()

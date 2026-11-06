@@ -1,0 +1,163 @@
+row_id,serial,route,doi,type,kind,start,end,cut_type,child_len,parent_len,parent_serial_substr,parent_row_id_substr,n_parents,match_positions,unambiguous_leaf,flagged_curator,has_numeric_kd,parent_in_db,needs_paper_reading
+14,10000014,B,https://doi.org/10.1073/pnas.90.23.11227,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+54,10000054,B,https://doi.org/10.1093/nar/22.13.2619,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+55,10000055,B,https://doi.org/10.1093/nar/22.13.2619,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+56,10000056,AB,https://doi.org/10.1093/nar/22.13.2619,ssRNA,RNA,27,50,both-ends,24,78,10000054,54,1,27,True,True,True,True,False
+57,10000057,AB,https://doi.org/10.1093/nar/22.13.2619,ssRNA,RNA,15,47,both-ends,33,75,10000055,55,1,15,True,True,True,True,False
+65,10000063,B,https://doi.org/10.1021/bi00170a016,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+66,10000063,B,https://doi.org/10.1021/bi00170a016,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+70,10000067,AB,https://doi.org/10.1126/science.7510417,ssRNA,RNA,2,39,both-ends,38,42,10000068,71,1,2,True,True,True,True,False
+77,10000074,B,https://doi.org/10.1021/bi00200a028,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+78,10000075,B,https://doi.org/10.1021/bi00200a028,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+79,10000076,B,https://doi.org/10.1021/bi00200a028,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+80,10000077,B,https://doi.org/10.1021/bi00200a028,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+81,10000078,B,https://doi.org/10.1021/bi00200a028,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+82,10000079,B,https://doi.org/10.1021/bi00200a028,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+89,10000086,B,https://doi.org/10.1021/bi00002a033,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+91,10000088,AB,https://doi.org/10.1021/bi00029a037,ssDNA,DNA,1,53,3'-only,53,81,10000087,90,1,1,True,True,True,True,False
+108,10000105,B,https://doi.org/10.1016/1074-5521(95)90032-2,2'-amino-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+109,10000105,B,https://doi.org/10.1016/1074-5521(95)90032-2,2'-amino-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+117,10000113,B,https://doi.org/10.1021/bi961544+,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+118,10000113,B,https://doi.org/10.1021/bi961544+,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+119,10000113,B,https://doi.org/10.1021/bi961544+,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+124,10000116,B,https://doi.org/10.1021/bi961544+,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+125,10000116,B,https://doi.org/10.1021/bi961544+,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+126,10000116,B,https://doi.org/10.1021/bi961544+,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+140,10000129,B,PMID: 8683119,2'-amino-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+141,10000130,B,PMID: 8683119,2'-amino-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+142,10000131,B,PMID: 8683119,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+149,10000136,B,https://doi.org/10.1172/JCI119092,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+150,10000137,B,https://doi.org/10.1172/JCI119092,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+151,10000138,B,https://doi.org/10.1172/JCI119092,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+152,10000139,A,https://doi.org/10.1172/JCI119092,ssDNA,DNA,17,65,both-ends,49,79,10000136,149,1,17,True,False,False,True,False
+153,10000140,A,https://doi.org/10.1172/JCI119092,ssDNA,DNA,17,64,both-ends,48,79,10000137,150,1,17,True,False,False,True,False
+154,10000141,A,https://doi.org/10.1172/JCI119092,ssDNA,DNA,18,64,both-ends,47,79,10000138,151,1,18,True,False,False,True,False
+162,10000149,AB,https://doi.org/10.1006/jmbi.1997.1275,ssDNA,DNA,26,54,both-ends,29,75,10000148,161,1,26,False,True,True,True,False
+163,10000150,AB,https://doi.org/10.1006/jmbi.1997.1275,ssDNA,DNA,27,53,both-ends,27,75,10000148,161,2,27,False,True,True,True,False
+165,10000152,AB,https://doi.org/10.1006/jmbi.1997.1275,ssDNA,DNA,22,50,both-ends,29,75,10000151,164,1,22,False,True,True,True,False
+166,10000153,AB,https://doi.org/10.1006/jmbi.1997.1275,ssDNA,DNA,23,49,both-ends,27,75,10000151,164,2,23,False,True,True,True,False
+168,10000155,AB,https://doi.org/10.1006/jmbi.1997.1275,ssDNA,DNA,30,67,both-ends,38,105,10000154,167,1,30,False,True,True,True,False
+169,10000156,B,https://doi.org/10.1006/jmbi.1997.1275,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+170,10000157,AB,https://doi.org/10.1006/jmbi.1997.1275,ssDNA,DNA,32,58,both-ends,27,105,10000154,167,2,32,False,True,True,True,False
+171,10000158,B,https://doi.org/10.1021/bi9700633,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+183,10000170,AB,https://doi.org/10.1006/jmbi.1997.1165,ssDNA,DNA,25,54,both-ends,30,78,10000134,146,1,25,True,True,True,True,False
+184,10000170,B,https://doi.org/10.1006/jmbi.1997.1165,ssDNA,DNA,,,,,,,,,,,True,True,True,False
+185,10000171,AB,https://doi.org/10.1006/jmbi.1997.1165,ssDNA,DNA,55,81,5'-only,27,81,10000174,190,1,55,True,True,True,True,False
+186,10000171,B,https://doi.org/10.1006/jmbi.1997.1165,ssDNA,DNA,,,,,,,,,,,True,True,True,False
+187,10000172,AB,https://doi.org/10.1006/jmbi.1997.1165,ssDNA,DNA,1,51,3'-only,51,81,10000174,190,2,1,False,True,True,True,False
+188,10000172,B,https://doi.org/10.1006/jmbi.1997.1165,ssDNA,DNA,,,,,,,,,,,True,True,True,False
+204,10000186,B,PMID: 9200462,2'-amino-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+225,10000207,B,https://doi.org/10.1021/bi962669h,ssDNA,DNA,,,,,,,,,,,True,False,parent not in database,True
+226,10000208,B,https://doi.org/10.1021/bi962669h,ssDNA,DNA,,,,,,,,,,,True,False,parent not in database,True
+227,10000209,B,https://doi.org/10.1021/bi962669h,ssDNA,DNA,,,,,,,,,,,True,False,parent not in database,True
+228,10000210,B,https://doi.org/10.1021/bi962669h,ssDNA,DNA,,,,,,,,,,,True,False,parent not in database,True
+229,10000211,B,https://doi.org/10.1021/bi962669h,ssDNA,DNA,,,,,,,,,,,True,False,parent not in database,True
+230,10000212,B,https://doi.org/10.1021/bi962669h,ssDNA,DNA,,,,,,,,,,,True,False,parent not in database,True
+236,10000217,A,https://doi.org/10.1046/j.1432-1327.1998.2520553.x,ssRNA,RNA,24,122,both-ends,99,167,10000216,235,1,24,True,False,False,True,False
+238,10000219,B,https://doi.org/10.1016/s1074-5521(98)90289-7,ssDNA,DNA,,,,,,,,,,,True,False,parent not in database,True
+254,10000235,B,https://doi.org/10.1021/bi971095t,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+257,10000238,A,"PMCID: PMC1369601, PMID: 9436913",ssRNA,RNA,66,111,both-ends,46,113,10000237,256,1,66,True,False,False,True,False
+259,10000240,A,"PMCID: PMC1369601, PMID: 9436913",ssRNA,RNA,45,85,both-ends,41,113,10000239,258,1,45,True,False,False,True,False
+281,10000262,AB,https://doi.org/10.1016/s0162-3109(99)00020-x,2'-fluoro-RNA,RNA,8,45,both-ends,38,62,10000261,280,1,8,True,True,False,True,False
+292,10000272,B,https://doi.org/10.1017/s1355838299991318,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+310,10000290,B,https://doi.org/10.1038/82414,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+325,10000305,A,https://doi.org/10.1016/s0960-894x(00)00540-0,ssDNA,DNA,25,48,both-ends,24,102,10000301,321,1,25,True,False,True,True,False
+326,10000306,A,https://doi.org/10.1016/s0960-894x(00)00540-0,ssDNA,DNA,49,72,both-ends,24,102,10000301,321,1,49,True,False,False,True,False
+328,10000308,AB,https://doi.org/10.1021/bi000149n,ssRNA,RNA,1,31,3'-only,31,78,10000307,327,1,1,True,True,True,True,False
+344,10000324,B,https://doi.org/10.1074/jbc.m002981200,2'-fluoro/O-Me-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+345,10000325,A,https://doi.org/10.1021/ja0038171,ssDNA,DNA,5,34,both-ends,30,38,10000326,346,1,5,True,False,True,True,False
+353,10000333,B,https://doi.org/10.1021/bi020276e,ssDNA,DNA,,,,,,,,,,,True,False,parent not in database,True
+354,10000334,B,https://doi.org/10.1016/s0968-0896(01)00030-x,2'-amino-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+355,10000335,B,https://doi.org/10.1016/s0968-0896(01)00030-x,2'-amino-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+366,10000346,B,https://doi.org/10.1074/jbc.M104651200,2'-fluoro/O-Me-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+409,10000389,B,https://doi.org/10.1073/pnas.0831159100,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+428,10000406,B,https://doi.org/10.1093/nar/gkg413,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+429,10000406,B,https://doi.org/10.1093/nar/gkg413,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+438,10000415,AB,PMID: 14612549,2'-fluoro-RNA,RNA,1,63,3'-only,63,124,10000411,434,1,1,True,True,True,True,False
+439,10000415,B,PMID: 14612549,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,True,False
+517,10000493,B,https://doi.org/10.1016/s1672-0229(04)02005-4,ssRNA,RNA,,,,,,,,,,,True,False,parent not in database,True
+518,10000494,B,https://doi.org/10.1016/s1672-0229(04)02005-4,2'-amino-RNA,RNA,,,,,,,,,,,True,False,parent not in database,True
+519,10000495,B,https://doi.org/10.1016/s1672-0229(04)02005-4,2'-amino-RNA,RNA,,,,,,,,,,,True,False,parent not in database,True
+520,10000496,B,https://doi.org/10.1016/s1672-0229(04)02005-4,ssRNA,RNA,,,,,,,,,,,True,False,parent not in database,True
+576,10000549,B,https://doi.org/10.1093/nar/gni044,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+578,10000551,AB,https://doi.org/10.1093/nar/gki867,ssRNA,RNA,6,50,both-ends,45,101,10000550,577,1,6,False,True,True,True,False
+579,10000552,AB,https://doi.org/10.1093/nar/gki867,ssRNA,RNA,11,46,both-ends,36,101,10000550,577,2,11,False,True,True,True,False
+581,10000554,AB,https://doi.org/10.1021/bi048145w,ssRNA,RNA,39,76,both-ends,38,88,10000553,580,1,39,True,True,False,True,False
+625,10000595,AB,https://doi.org/10.1007/s00705-006-0790-3,ssRNA,RNA,1,53,3'-only,53,80,10000594,624,1,1,True,True,False,True,False
+626,10000596,AB,https://doi.org/10.1007/s00705-006-0790-3,ssRNA,RNA,33,80,5'-only,48,80,10000594,624,1,33,True,True,False,True,False
+673,10000643,B,https://doi.org/10.1021/bi701036pp,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+682,10000652,A,https://doi.org/10.1021/jf801957h,ssDNA,DNA,23,58,both-ends,36,61,10000654,684,1,23,False,False,True,True,False
+683,10000653,A,https://doi.org/10.1021/jf801957h,ssDNA,DNA,23,55,both-ends,33,61,10000654,684,2,23,False,False,True,True,False
+685,10000655,A,https://doi.org/10.1021/jf801957h,ssDNA,DNA,23,52,both-ends,30,61,10000654,684,4,23,False,False,True,True,False
+686,10000656,A,https://doi.org/10.1021/jf801957h,ssDNA,DNA,23,54,both-ends,32,61,10000654,684,3,23,False,False,True,True,False
+715,10000685,AB,https://doi.org/10.1016/j.ab.2007.09.007,ssDNA,DNA,18,58,both-ends,41,80,10000684,714,1,18,False,True,True,True,False
+716,10000686,AB,https://doi.org/10.1016/j.ab.2007.09.007,ssDNA,DNA,30,52,both-ends,23,80,10000684,714,2,30,False,True,False,True,False
+720,10000690,B,https://doi.org/10.1021/ac701962v,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+725,10000695,B,https://doi.org/10.1021/ac701962v,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+726,10000696,B,https://doi.org/10.1021/ac701962v,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+731,10000701,B,https://doi.org/10.1261/rna.821908,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+783,10000752,B,https://doi.org/10.1074%2Fjbc.M109.049833,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+817,10000785,B,https://doi.org/10.1002/cbic.201000208,ssRNA,RNA,,,,,,,,,,,True,False,parent not in database,True
+832,10000799,A,https://doi.org/10.3390/molecules15010215,ssDNA,DNA,25,49,both-ends,25,64,10000798,830,1,25,True,False,True,True,False
+843,10000809,B,https://doi.org/10.1039/C0AN00550A,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+861,10000827,B,https://doi.org/10.1016/j.bbrc.2011.11.130,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+868,10000834,A,https://doi.org/10.1021/ac200575e,ssDNA,DNA,21,60,both-ends,40,80,10000835,869,1,21,True,False,True,True,False
+870,10000836,A,https://doi.org/10.1021/ac200575e,ssDNA,DNA,21,59,both-ends,39,79,10000837,871,1,21,True,False,True,True,False
+922,10000885,B,https://doi.org/10.1007/s00216-011-5662-3,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+973,10000934,AB,http://doi.org/10.1021/jm301856j,ssDNA,DNA,18,71,5'-only,54,71,10000933,972,1,18,True,True,True,True,False
+1001,10000962,B,http://doi.org/10.1016/j.canlet.2012.11.032,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1002,10000962,B,http://doi.org/10.1016/j.canlet.2012.11.032,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1003,10000963,B,http://doi.org/10.1016/j.canlet.2012.11.032,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1004,10000963,B,http://doi.org/10.1016/j.canlet.2012.11.032,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1006,10000965,B,https://doi.org/10.1016/j.biomaterials.2013.07.099,ssDNA,DNA,,,,,,,,,,,True,False,parent not in database,True
+1046,10001005,AB,https://doi.org/10.1016/j.biomaterials.2013.09.107,2'-fluoro-RNA,RNA,1,35,3'-only,35,44,10001004,1045,1,1,True,True,True,True,False
+1047,10001006,B,https://doi.org/10.1016/j.biomaterials.2013.09.107,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1057,10001016,B,https://doi.org/10.1371%2Fjournal.pone.0142412,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1138,10001097,B,https://doi.org/10.1080/15476286.2015.1079681,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1188,10001146,B,https://doi.org/10.1016/j.bbrc.2016.12.081,2'-O-Me-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1189,10001147,B,https://doi.org/10.1016/j.bbrc.2016.12.081,2'-O-Me-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1206,10001164,B,https://doi.org/10.1093/nar/gkw890,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+1262,10001220,B,https://doi.org/10.1016/j.ymthe.2017.10.005,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1263,10001221,AB,https://doi.org/10.1016/j.ymthe.2017.10.005,ssRNA,RNA,1,32,3'-only,32,65,10001219,1261,1,1,True,True,True,True,False
+1285,10001243,B,https://doi.org/10.1016/j.talanta.2018.10.028,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+1286,10001244,B,https://doi.org/10.1016/j.talanta.2018.10.028,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+1291,10001249,AB,https://doi.org/10.1021/acsomega.8b01859,ssDNA,DNA,4,49,both-ends,46,79,10001250,1292,1,4,True,True,True,True,False
+1305,10001263,B,https://doi.org/10.1016/j.tube.2018.07.004,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+1334,10001292,B,https://doi.org/10.1016/j.talanta.2018.10.014,ssDNA,DNA,,,,,,,,,,,True,False,parent not in database,True
+1335,10001293,B,https://doi.org/10.1007/s00239-019-9886-8,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+1394,10001350,B,https://doi.org/10.1021/acsami.0c20277,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+1395,10001351,B,https://doi.org/10.1016/j.jbiotec.2020.12.018,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+1397,10001353,B,https://doi.org/10.1007/s00216-020-03044-2,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+1398,10001354,AB,https://doi.org/10.1016/j.bios.2020.112738,ssDNA,DNA,14,45,both-ends,32,72,10001355,1399,1,14,True,True,True,True,False
+1432,10001385,AB,https://doi.org/10.1007/s00216-021-03783-w,ssDNA,DNA,1,39,3'-only,39,98,10001384,1431,1,1,True,True,False,True,False
+1449,10001402,B,https://doi.org/10.1126/science.1207339,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1453,10001406,AB,https://doi.org/10.1021/ja508478x,ssRNA,RNA,49,97,both-ends,49,157,10001409,1456,2,49,False,True,True,True,False
+1454,10001407,B,https://doi.org/10.1021/ja508478x,ssRNA,RNA,,,,,,,,,,,True,False,parent not in database,True
+1455,10001408,B,https://doi.org/10.1021/ja508478x,ssRNA,RNA,,,,,,,,,,,True,False,parent not in database,True
+1456,10001409,B,https://doi.org/10.1021/ja508478x,ssRNA,RNA,,,,,,,,,,,True,False,parent not in database,True
+1458,10001411,AB,https://doi.org/10.1038/nature00963,2'-fluoro-RNA,RNA,4,37,both-ends,34,48,10001410,1457,1,4,True,True,True,True,False
+1459,10001412,B,https://doi.org/10.1038/nbt0996-1116,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1460,10001413,B,https://doi.org/10.1038/nbt0996-1116,ssRNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1461,10001414,B,https://doi.org/10.1074/jbc.M104651200,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1462,10001415,B,PMID: 12124337,2'-fluoro-RNA,RNA,,,,,,,,,,,True,False,parent not in database,True
+1463,10001416,B,https://doi.org/10.1038/nbt.1560,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1464,10001417,B,https://doi.org/10.1089/nat.2011.0313,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1465,10001417,B,https://doi.org/10.1089/nat.2011.0313,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1466,10001418,B,https://doi.org/10.1089/nat.2011.0313,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1467,10001418,B,https://doi.org/10.1089/nat.2011.0313,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1469,10001420,AB,https://doi.org/10.1038/nbt.1560,2'-fluoro-RNA,RNA,22,60,both-ends,39,82,10001416,1463,1,22,True,True,True,True,False
+1471,10001440,B,https://doi.org/10.1038/mtna.2012.14,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1472,10001422,B,https://doi.org/10.1038/mtna.2016.32,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1475,10001424,B,https://doi.org/10.1371/journal.pone.0024071,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1476,10001425,B,https://doi.org/10.1038/mt.2012.163,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1477,10001426,B,https://doi.org/10.1111/j.1349-7006.2011.01897.x,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1478,10001427,B,https://doi.org/10.1089/nat.2011.0283,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1480,10001429,B,https://doi.org/10.1038/mt.2014.51,2'-fluoro-RNA,RNA,,,,,,,,,,,True,True,parent not in database,True
+1481,10001429,B,https://doi.org/10.1038/mt.2014.51,2'-fluoro-RNA,RNA,,,,,,,,,,,True,False,parent not in database,True
+1482,10001430,B,https://doi.org/10.1021/nn204165v,2'-O-Me-RNA,RNA,,,,,,,,,,,True,False,parent not in database,True
+1483,10001431,AB,https://doi.org/10.1074/jbc.274.37.26369,ssDNA,DNA,4,29,5'-only,26,29,10000241,260,1,4,True,True,False,True,False
+1484,10001432,B,https://doi.org/10.1021/pr700894d,ssDNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+1490,10001438,B,https://doi.org/10.1093/nar/gkaa1247,5-uracil-modified-DNA,DNA,,,,,,,,,,,True,True,parent not in database,True
+1491,10001439,B,https://doi.org/10.1016/j.bios.2010.07.057,ssDNA,DNA,,,,,,,,,,,True,False,parent not in database,True
+1492,10001441,AB,https://doi.org/10.1073/pnas.0808360105,ssRNA,RNA,42,77,both-ends,36,79,10000808,842,1,42,True,True,False,True,False
+1494,10001443,B,https://doi.org/10.1073/pnas.0808360105,ssDNA,DNA,,,,,,,,,,,True,False,parent not in database,True

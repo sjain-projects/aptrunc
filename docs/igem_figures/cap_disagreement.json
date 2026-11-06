@@ -1,0 +1,34 @@
+{
+  "parent_id": "CAP",
+  "n_candidates": 2210,
+  "headline_disagreement": {
+    "score": 0.210052,
+    "n_candidates": 2210,
+    "n_pairs_total": 2440945,
+    "sampled": false,
+    "n_pairs_used": 2440945,
+    "seed": 20261031
+  },
+  "rank_correlation": {
+    "spearman": 0.7768,
+    "kendall": 0.5817,
+    "note": ""
+  },
+  "topk_overlap": {
+    "5": {
+      "k_effective": 5,
+      "overlap_count": 2,
+      "overlap_fraction": 0.4
+    },
+    "10": {
+      "k_effective": 10,
+      "overlap_count": 2,
+      "overlap_fraction": 0.2
+    },
+    "20": {
+      "k_effective": 20,
+      "overlap_count": 9,
+      "overlap_fraction": 0.45
+    }
+  }
+}

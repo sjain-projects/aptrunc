@@ -113,7 +113,6 @@ def _pooled_boot_ci(parents, n_boot, rng):
     num_tot = np.zeros(n_boot)
     w_tot = np.zeros(n_boot)
     valid = np.ones(n_boot, bool)
-    idx_n = None
     for P in parents:
         n = P["n"]
         lab = P["lab"]

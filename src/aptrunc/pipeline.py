@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .fold import fold, FoldResult
+from .fold import fold
 from .generate import generate_terminal, retained_indices
 from . import score, select
 

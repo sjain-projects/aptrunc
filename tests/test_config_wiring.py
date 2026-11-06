@@ -3,7 +3,6 @@
 All folding is on the toy stem-loop; evaluation keys use synthetic inputs only.
 """
 
-import copy
 from pathlib import Path
 
 import numpy as np
@@ -11,7 +10,7 @@ import pandas as pd
 import pytest
 
 from aptrunc.config import load_config
-from aptrunc import pipeline, select, evaluate as ev
+from aptrunc import pipeline, evaluate as ev
 from aptrunc.fold import fold
 
 ROOT = Path(__file__).resolve().parents[1]

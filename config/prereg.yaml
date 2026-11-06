@@ -1,0 +1,79 @@
+# Pre-registration (prereg-v1). Fixed at the git tag `prereg-v1`, BEFORE any real-data
+# evaluation. After the tag these rules MUST NOT change; any change is recorded in
+# docs/DEVIATIONS.md with a reason and results are reported both ways.
+#
+# PROPOSED - pending confirmation by Lalith / Dr. Conn. The DEFAULT values below are
+# proposals, not team-confirmed; they are config values so they can be set deliberately.
+prereg_version: v1
+proposed_pending_confirmation: true          # PROPOSED - pending Lalith / Dr. Conn
+
+# Research question (verbatim, do not reword):
+# "Can scoring aptamer truncations by their full range of possible folded shapes predict
+#  which ones actually retain function better than scoring by a single predicted shape?"
+
+folding:
+  dna_params: DNA_Mathews2004                 # asserted loaded in code (fold.assert_dna_params_loaded)
+  temperature_C: 25.0                         # PROPOSED primary
+  salt: buffer_matched                        # each parent's assay-buffer salt where reported; else ViennaRNA default
+  record_all_values: true
+
+candidates:
+  min_length: 15                              # PROPOSED primary; a placeholder, unjustified
+  step_nt: 1
+
+label:
+  functional_ratio_max: 2.0                   # Kd(variant)/Kd(parent) in the SAME assay <= 2.0 = functional
+  not_detected_is: nonfunctional              # ND / no binding = censored, nonfunctional
+  never_compare_raw_kd_across_studies: true
+
+metrics:
+  primary:
+    - per_parent_auroc                        # disruption separates functional vs nonfunctional (lower D = functional)
+    - per_parent_spearman                     # rho(D, log10 fold-change)
+  auroc_parents: [ACHE, CAP, BP60]            # both classes present
+  context_only_parents: [KAN]                 # single terminal variant -> context only (no AUROC/rho)
+  length_adjusted:                            # THE key test
+    method: partial_correlation_and_residual_auroc
+    covariate: fraction_removed
+    compare_to: length_only_baseline
+    note: "does disruption add information BEYOND length?"
+
+statistics:
+  resampling: leave_one_aptamer_out           # no fitted params -> reduces to per-parent evaluation
+  ensemble_minus_mfe:
+    report: paired_difference_per_parent
+    ci: parent_level_bootstrap                # will be VERY wide at n = 4; state so
+    test: exact_sign_test
+  lead_with: effect_sizes_and_cis             # not p-values
+  distinguish: ["no evidence of an effect", "too little data to detect one"]
+  bootstrap_resamples: 10000
+  seed: 20261101
+
+baselines:                                    # all fixed
+  - mfe_only                                  # matched degenerate case of the SAME formula
+  - length_only                               # shortest-first
+  - primer_first                              # remove primer regions first
+  - trim_unpaired_termini                     # terminal bases unpaired in the parent MFE
+  - random                                    # equal-length random truncations
+random_draws: 1000
+random_seed: 20261101
+
+shuffle_null:
+  method: dinucleotide_preserving             # Altschul-Erikson Eulerian-walk
+  n_shuffles: 500
+  seed: 20261101
+  report: percentile_of_real_D_vs_shuffled_at_same_length
+  label: "control for generic foldability, NOT a validity proof (Rivas concern)"
+
+sensitivity:                                  # reported, NOT tuned
+  folding_temperature_C: [25.0, 37.0]
+  salt: [default, buffer_matched]
+  min_length_floor: [15, 20, 30]              # 15 primary; also report 20 and 30
+  label_threshold_ratio: [1.5, 2.0, 3.0]      # 2.0 primary
+
+disclosures:
+  - "retrospective only; ZERO experimental results from us"
+  - "n = 4 parents; DNA only"
+  - "published truncations were designed with Mfold/NUPACK-family tools (favors the MFE baseline)"
+  - "free-state folding, not target-induced folding"
+  - "AChE has 7 binding-embedded 5' primer nt (required for binding)"

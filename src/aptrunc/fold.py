@@ -76,21 +76,40 @@ def _load_params(kind: str) -> str:
         name, fn = _PARAM_SETTERS[kind]
     except KeyError:
         raise ValueError(f"kind must be 'DNA' or 'RNA', got {kind!r}")
-    getattr(RNA, fn)()
+    ret = getattr(RNA, fn)()
+    # ViennaRNA params_load_* returns 1 on success. Assert the parameters actually
+    # loaded (hard scope limit: physics params are fixed and must be the ones we think).
+    if ret not in (1, True, None):
+        raise RuntimeError(f"ViennaRNA failed to load {name} parameters (returned {ret!r})")
     return name
+
+
+def assert_dna_params_loaded() -> bool:
+    """Assert the ViennaRNA DNA (Mathews2004) parameter set is present and loads.
+
+    The whole project is DNA-only (all benchmark parents are DNA); this makes the
+    "DNA parameters are loaded" hard scope limit an explicit, testable assertion."""
+    assert hasattr(RNA, "params_load_DNA_Mathews2004"), (
+        "ViennaRNA is missing params_load_DNA_Mathews2004 (DNA parameters unavailable)"
+    )
+    ret = RNA.params_load_DNA_Mathews2004()
+    assert ret in (1, True), f"DNA parameter load did not succeed (returned {ret!r})"
+    assert _PARAM_SETTERS["DNA"] == ("DNA_Mathews2004", "params_load_DNA_Mathews2004")
+    return True
 
 
 def _positional_entropy(bpp: np.ndarray, p_unpaired: np.ndarray) -> np.ndarray:
     """Per-position Shannon entropy (bits) of the distribution over
     {each partner j} U {unpaired}. 0 = one definite state; higher = the ensemble
-    is uncertain about that position. Diagnostic only (CONTEXT 5.4)."""
-    n = bpp.shape[0]
-    ent = np.zeros(n)
-    for i in range(n):
-        probs = np.concatenate([bpp[i], [p_unpaired[i]]])
-        probs = probs[probs > 0]
-        ent[i] = float(-(probs * np.log2(probs)).sum())
-    return ent
+    is uncertain about that position. Diagnostic only (CONTEXT 5.4).
+
+    Vectorized form of -Sum p*log2(p) with the convention 0*log2(0)=0; equals the
+    old per-position loop to floating-point round-off (Task 3). The diagonal of
+    bpp is 0 and contributes 0."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        lp = np.where(bpp > 0, bpp * np.log2(bpp), 0.0)
+        lu = np.where(p_unpaired > 0, p_unpaired * np.log2(p_unpaired), 0.0)
+    return -(lp.sum(axis=1) + lu)
 
 
 def _disk_key(kind, seq, temperature, salt) -> str:

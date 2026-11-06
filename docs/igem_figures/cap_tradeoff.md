@@ -1,0 +1,1 @@
+CAP predicted shape change vs length reduction. Leading candidate 10-26 (length 17), knee prominence 0.198. Computer predictions of folding. They do not show that a shortened aptamer binds its target.

@@ -15,10 +15,12 @@ dependencies = [
   "matplotlib==3.10.7",
   "pyyaml==6.0.3",
   "streamlit==1.51.0",
+  "openpyxl==3.1.5",
+  "scikit-learn==1.9.1",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0"]
+dev = ["pytest==9.2.0", "hypothesis==6.170.14"]
 
 [project.scripts]
 aptrunc = "aptrunc.cli:main"

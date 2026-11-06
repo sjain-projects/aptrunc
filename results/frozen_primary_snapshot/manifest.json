@@ -1,0 +1,8 @@
+{
+  "git_commit": "1ba159c054393cf835a10190cf01ab354b728414",
+  "prereg_sha256": "c54bf6568635413efe1db938d4a70148a274a1e066f623149e188347867220d7",
+  "viennarna": "2.7.2",
+  "numpy": "2.3.5",
+  "scipy": "1.18.1",
+  "pandas": "2.3.3"
+}

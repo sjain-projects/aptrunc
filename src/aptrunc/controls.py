@@ -15,7 +15,7 @@ import numpy as np
 
 from .fold import fold
 from .generate import generate_terminal, retained_indices
-from . import score, select, pipeline
+from . import score, select
 
 
 def mononucleotide_shuffle(seq: str, rng: np.random.Generator) -> str:
@@ -32,7 +32,6 @@ def dinucleotide_shuffle(seq: str, rng: np.random.Generator) -> str:
         return seq
     # edges: for each adjacent pair (seq[i], seq[i+1]), an edge from seq[i]->seq[i+1]
     letters = list(seq)
-    last = letters[-1]
     # adjacency lists of successors per node (as edges)
     from collections import defaultdict
 

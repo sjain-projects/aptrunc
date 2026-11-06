@@ -1,0 +1,6 @@
+rank,start,end,length,length_reduction,predicted_shape_change_D_norm,is_leading,on_frontier,applicability,applicability_rules,sequence
+1,10,26,17,0.7875,0.12578,True,True,CAUTION,short_length,GAGGTCAGATGACTTCA
+2,5,36,32,0.6,0.11555,False,True,OK,,GCACAGAGGTCAGATGACTTCAGTGAGTTGTC
+3,58,73,16,0.8,0.295477,False,True,CAUTION,short_length,TAGCCTATGCGTGCTA
+5,3,36,34,0.575,0.109589,False,True,OK,,CAGCACAGAGGTCAGATGACTTCAGTGAGTTGTC
+8,1,37,37,0.5375,0.07284,False,True,OK,,AGCAGCACAGAGGTCAGATGACTTCAGTGAGTTGTCC
